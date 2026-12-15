@@ -1,0 +1,56 @@
+{
+  "name": "local-git-panel",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "main": "lib/index.js",
+  "description": "dsh-go 原生 Git 面板：提交图、暂存/提交/推送、分支、储藏、标签、差异与错误展示。",
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
+  },
+  "engines": {
+    "dsh": ">=0.2.1-rc.2 <0.3.0-0 || >=0.3.0-alpha.1 <0.4.0-0"
+  },
+  "dshGo": {
+    "v": 1,
+    "title": { "zh": "Git 面板", "en": "Git Panel" },
+    "icon": "fork",
+    "contributes": {
+      "composer.strip": [
+        { "id": "status-strip", "icon": "fork", "panel": "repo" }
+      ],
+      "composer.tools": [
+        { "id": "open-repo", "label": { "zh": "Git 面板", "en": "Git" }, "icon": "fork", "panel": "repo" },
+        { "id": "open-graph", "label": { "zh": "提交图", "en": "Graph" }, "icon": "chart", "panel": "graph" }
+      ],
+      "panels": [
+        {
+          "id": "repo",
+          "title": { "zh": "Git 面板", "en": "Git Panel" },
+          "icon": "fork",
+          "placement": ["session.tab", "features", "chat.panel", "plugin"]
+        },
+        {
+          "id": "graph",
+          "title": { "zh": "提交图", "en": "Commit graph" },
+          "icon": "chart",
+          "placement": ["plugin"]
+        },
+        {
+          "id": "ops",
+          "title": { "zh": "分支与操作", "en": "Branches & ops" },
+          "icon": "wrench",
+          "placement": ["plugin"]
+        },
+        {
+          "id": "diff",
+          "title": { "zh": "差异", "en": "Diff" },
+          "icon": "diff",
+          "placement": ["plugin"]
+        }
+      ]
+    }
+  }
+}
