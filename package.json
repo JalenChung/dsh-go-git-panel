@@ -4,7 +4,7 @@
   "private": true,
   "type": "module",
   "main": "lib/index.js",
-  "description": "dsh-go 原生 Git 面板：提交图、暂存/提交/推送、分支、储藏、标签、差异与错误展示。",
+  "description": "dsh-go 原生 Git 面板：首页（分支与提交图）、分支操作、Changes（暂存/提交）、差异与错误展示。",
   "dsh": {
     "bundle": {
       "patch": "./cordis.patch.yml"
@@ -25,7 +25,7 @@
         {
           "id": "status-strip",
           "icon": "fork",
-          "panel": "repo"
+          "panel": "home"
         }
       ],
       "composer.tools": [
@@ -36,21 +36,21 @@
             "en": "Git"
           },
           "icon": "fork",
-          "panel": "repo"
+          "panel": "home"
         },
         {
-          "id": "open-graph",
+          "id": "open-changes",
           "label": {
-            "zh": "提交图",
-            "en": "Graph"
+            "zh": "Changes",
+            "en": "Changes"
           },
-          "icon": "chart",
-          "panel": "graph"
+          "icon": "diff",
+          "panel": "changes"
         }
       ],
       "panels": [
         {
-          "id": "repo",
+          "id": "home",
           "title": {
             "zh": "Git 面板",
             "en": "Git Panel"
@@ -64,23 +64,23 @@
           ]
         },
         {
-          "id": "graph",
+          "id": "branches",
           "title": {
-            "zh": "提交图",
-            "en": "Commit graph"
+            "zh": "分支操作",
+            "en": "Branches"
           },
-          "icon": "chart",
+          "icon": "wrench",
           "placement": [
             "plugin"
           ]
         },
         {
-          "id": "ops",
+          "id": "changes",
           "title": {
-            "zh": "分支与操作",
-            "en": "Branches & ops"
+            "zh": "Changes",
+            "en": "Changes"
           },
-          "icon": "wrench",
+          "icon": "diff",
           "placement": [
             "plugin"
           ]
