@@ -1,4 +1,4 @@
 # id: any unique id; name: must equal "name" in package.json.
 - insert:
-    - id: local-git-panel
-      name: local-git-panel
+    - id: dsh-go-git-panel
+      name: dsh-go-git-panel

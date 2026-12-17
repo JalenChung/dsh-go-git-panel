@@ -1,8 +1,7 @@
-# local-git-panel —— dsh-go 原生 Git 面板
+# Git Panel —— dsh-go 原生 Git 图形化面板插件
 
-给 dsh-go 手机 App 的本地插件：把一个 Git 仓库接进对话界面，
-提供提交图（git graph）、图形化 git 操作、差异与报错展示。
-对标 VSCode / IDEA / 电脑端 DSH 的 Git 视图核心功能。
+一款专门为 dsh-go 开发的 git 图形化工具面板插件。
+可以查看 diff、操作分支、拉取推送，同步远端等 git 操作。
 界面文案（标题、按钮、提示、说明）跟随 App 语言设置，中英文双语。
 
 ## 入口在哪

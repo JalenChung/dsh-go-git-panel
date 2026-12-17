@@ -1,10 +1,10 @@
 {
-  "name": "local-git-panel",
+  "name": "dsh-go-git-panel",
   "version": "0.1.0",
   "private": true,
   "type": "module",
   "main": "lib/index.js",
-  "description": "dsh-go 原生 Git 面板：首页（分支与提交图）、分支操作、Changes（暂存/提交）、差异与错误展示。",
+  "description": "一款专门为dsh-go开发的git图形化工具面板插件。可以查看diff、操作分支、拉取推送，同步远端等git操作",
   "dsh": {
     "bundle": {
       "patch": "./cordis.patch.yml"
@@ -16,7 +16,7 @@
   "dshGo": {
     "v": 1,
     "title": {
-      "zh": "Git 面板",
+      "zh": "Git Panel",
       "en": "Git Panel"
     },
     "icon": "fork",
