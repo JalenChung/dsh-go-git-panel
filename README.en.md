@@ -1,5 +1,7 @@
 # Git Panel — a native Git GUI panel plugin for dsh-go
 
+English | [中文](README.md) 
+
 A Git GUI panel plugin built specifically for dsh-go.
 View diffs, manage branches, pull/push, sync with remotes, and more.
 UI text follows the app language setting (Chinese / English).
@@ -77,3 +79,10 @@ lib/png.js        zero-dependency PNG encoder + raster primitives
 lib/state.js      repository binding and UI state
 lib/i18n.js       Chinese / English strings
 ```
+
+## Special things to note
+
+### compatibility. 
+
+- **Compatibility of version:** All functions have only been tested based on version v2.0.0. In older versions, it cannot be guaranteed that everything will work properly. Controls that are not supported in the old version will be displayed in the form of base text.
+- **Compatibility of operating environment:** Due to the limited space of the mobile phone interface, git graph has to rasterize some of the text. Therefore, git graph relies on the Android font path, and it is very likely to encounter the problem of graphic rendering failure in remote hosts, emulators, and windows systems
