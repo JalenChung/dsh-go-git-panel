@@ -10,3 +10,8 @@
 - 2026-12-22 11:55:26 引擎重启后，11:55:52 仍记录 Flutter 空值异常。缺少完整调用栈，不能据此断言同步问题的根因。
 - 测试遗留的全局仓库绑定已清理，默认仓库已恢复为当前项目；不能把这个修复等同于同步问题已解决。
 - 下次排查：比较同一时刻、同一仓库的分支、✱、∧、∨、！值，并区分当前工作区目录、手动仓库绑定、默认仓库绑定及面板 scope。不要为了读取状态自动 fetch 或推送。
+- 2026-12-22 再次复现：0.3.0 提交／推送后状态条仍未及时更新。
+- 已确认事件适配缺陷：当前 DSH 的 tool/result 调用 ID 在 `data.message.source.callId`，原生桥 0.5.0 却读取 `data.callId` / `data.id`。合成真实格式事件调用桥的 HooksRuntime，得到 `agent.toolDone.toolName = unknown`，导致插件对 bash / shell / terminal / exec 的筛选跳过即时刷新。
+- 因此当前的 agent.toolDone 即时刷新在当前桥版本存在失效路径，不能把临时仓库模拟事件测试通过视为实际链路已验证。turn.completed 仍是另一个刷新入口，但本次用户现场尚未证明它正常送达或状态条订阅仍存活。
+- 修复方案（现已实施）：插件直接监听宿主 session/event，按 message.source.callId 对应工具名刷新，并保留会话隔离、去重及轮询兜底；不修改系统原生桥。真实 App 验证仍待完成。
+- 后续已实施：新增 lib/refresh-events.js，直接关联宿主 tool/call 与 tool/result，兼容 message.source.callId；原生与桥完成事件按会话／调用 ID 去重。测试包含当前桥 HooksRuntime 与真实 DSH 结果格式。真实 App 仍需重启后验证，保留轮询兜底。
