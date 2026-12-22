@@ -64,6 +64,11 @@ try {
   assert.deepEqual(opened.effects, [{ type: 'open', page: 'panel:diff' }])
   assert.equal(ui(scope).diff.hash, hash)
   assert.equal(ui(other).diff, null)
+  const smoke = await host.invoke('home', { scope, action: 'nav.open', value: { to: 'canvas-smoke' } })
+  assert.deepEqual(smoke.effects, [{ type: 'open', page: 'canvas:canvas-smoke' }], JSON.stringify(smoke.issues))
+  const home = await host.view('home', { scope })
+  const graphButtons = home.view.children.find(n => n.type === 'actions' && Array.isArray(n.items) && n.items.some(i => i.label === '画布自检'))
+  assert.equal(graphButtons.items[0].action.args.to, 'canvas-smoke')
   host.dispose()
 
   for (let i = 0; i < 122; i++) commit(`历史 ${i}`)
