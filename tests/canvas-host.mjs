@@ -9,6 +9,7 @@ class Document {}
 Object.defineProperty(Document.prototype, 'hidden', { get() { return false }, configurable: true })
 class HTMLDocument extends Document {}
 const frames = []
+const elements = new Map()
 const window = new Window()
 window.DshGoCanvas = { postMessage: raw => frames.push(JSON.parse(raw)) }
 window.setTimeout = globalThis.setTimeout
@@ -27,7 +28,10 @@ const document = Object.assign(new Document(), {
   documentElement: { dataset: {}, scrollHeight: 1600, style: { setProperty() {}, getPropertyValue: () => '224px' } },
   addEventListener(name, fn) { if (name === 'DOMContentLoaded') this.readyCallback = fn },
   querySelectorAll: () => [], dispatchEvent() {},
-  getElementById: () => ({ addEventListener() {}, setAttribute() {}, style: { setProperty() {} }, getBoundingClientRect: () => ({ width: 400 }) }),
+  getElementById: id => {
+    if (!elements.has(id)) elements.set(id, { addEventListener() {}, setAttribute() {}, style: { setProperty() {} }, getBoundingClientRect: () => ({ width: 400 }) })
+    return elements.get(id)
+  },
   querySelector: () => ({ setAttribute() {} }),
 })
 const timerIds = []
@@ -70,7 +74,13 @@ try {
   const bad = window.GitGraphCanvas.dispatch('graph.more', {})
   deliver({ t: 'invoke.result', p: { reqId: frames.at(-1).reqId, ok: false, error: 'gesture-required' } })
   assert.equal(await bad, false)
-  console.log('PASS: official App bootstrap, ready, init/patch, locale, native invoke and RPC errors')
+  const beforeSmoke = frames.length
+  run('../canvas-smoke/smoke.js')(window, document, Window, Document, HTMLDocument, console, context.Event, context.setTimeout, context.clearTimeout, context.setInterval, context.clearInterval)
+  assert.equal(frames.length, beforeSmoke + 1)
+  assert.equal(frames.at(-1).t, 'ready')
+  assert.match(elements.get('state').textContent, /收到宿主 init/)
+  assert.match(elements.get('detail').textContent, /提交图还需单独验收/)
+  console.log('PASS: official bootstrap, ready-first startup, init/patch, invoke errors and standalone smoke canvas')
 } finally {
   for (const id of timerIds) { globalThis.clearTimeout(id); globalThis.clearInterval(id) }
 }

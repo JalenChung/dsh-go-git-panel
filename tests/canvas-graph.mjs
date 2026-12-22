@@ -77,6 +77,8 @@ try {
   for (const features of [['canvas'], []]) {
     const row = host.contributions({ features })
     assert(row.contributes.canvases[0].ready)
+    assert(row.contributes.canvases[1].ready)
+    assert.equal(row.contributes.canvases[1].id, 'canvas-smoke')
     assert.equal(row.contributes.canvases[0].fallbackPanel, 'home')
   }
   console.log('PASS: real Git merge graph, branch scope, pagination, bounded JSON and legacy fallback')

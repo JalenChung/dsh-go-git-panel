@@ -9,7 +9,8 @@
 ## 当前实现
 
 - `canvas/`：静态网页与 Canvas 曲线、节点绘制。
-- `canvas/host.js`：正式 `window.dshCanvas` 适配；注册 `onInit` / `onPatch` / `onTheme`，同步调用 `ready()`，按钮走 `invoke()`。不伪造 nonce、seq 或自建网络通道。
+- `canvas/host.js`：正式 `window.dshCanvas` 适配；注册 `onInit` / `onPatch` / `onTheme`，同步调用 `ready()`，按钮走 `invoke()`。不伪造 nonce、seq 或自建网络通道。此脚本先于绘图脚本执行，提前 init/patch 保留到绘图可用时。
+- `canvas-smoke/`：独立的「画布自检」入口，只等待 App 注入接口、发送 ready 并显示收到 init；没有 Git 数据读取、绘图代码、仓库操作或自有心跳计时器。画布不可用仍回退原面板。
 - `lib/canvas-data.js`：读取真实 Git 提交，输出不含 PNG 的 JSON。
 - `lib/index.js`：`ctx.dshGo.canvas('commit-graph', { data, actions })` 注册；后台仓库刷新时也推送画布数据。
 - 清单声明 `capabilities: ["canvas", "hooks"]` 和 `canvases`。画布不可用时回退到 `home`。
@@ -54,5 +55,6 @@ node /root/.dsh/skills/dsh-go-plugin/kit/bin/check.mjs "$PWD" --load --app 2.2.0
 4. 点击提交进入差异页，哈希正确；不改变其他会话仓库状态。
 5. 深/浅色、系统放大、长说明及 120 条历史可读。
 6. 无画布桥时可返回原面板，原提交图仍工作。
+7. 先打开插件中的「画布自检」：若显示「画布桥已就绪，收到宿主 init」且等待 10 秒不停止，说明基础链路可用，再重点查提交图；若自检同样失败，说明需要排查 App 画布链路而非 Git 数据。
 
 开发分支不自动推送、改版本、打标签或发布；合入与发布需另行确认。

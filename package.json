@@ -163,6 +163,18 @@
           "entry": "index.html",
           "placement": ["session.tab", "features", "plugin"],
           "fallbackPanel": "home"
+        },
+        {
+          "id": "canvas-smoke",
+          "title": {
+            "zh": "画布自检",
+            "en": "Canvas check"
+          },
+          "icon": "puzzle",
+          "root": "canvas-smoke",
+          "entry": "index.html",
+          "placement": ["features", "plugin"],
+          "fallbackPanel": "home"
         }
       ]
     }
