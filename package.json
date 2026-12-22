@@ -31,6 +31,7 @@
   "author": "ggm (JalenChung)",
   "files": [
     "lib",
+    "scripts",
     "canvas",
     "cordis.patch.yml",
     "README.md",
@@ -100,6 +101,19 @@
             "en": "Save a Git HTTPS token from the clipboard"
           },
           "icon": "save"
+        },
+        {
+          "id": "graph-cmd",
+          "name": "git-graph",
+          "label": {
+            "zh": "HTML 提交图",
+            "en": "HTML graph"
+          },
+          "description": {
+            "zh": "在对话中生成真实 Git 历史的 HTML/Canvas 小应用，不生成 PNG",
+            "en": "Generate a real Git history HTML/Canvas mini app in chat without PNG"
+          },
+          "icon": "chart"
         }
       ],
       "panels": [

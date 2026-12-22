@@ -69,6 +69,12 @@ try {
   const home = await host.view('home', { scope })
   const graphButtons = home.view.children.find(n => n.type === 'actions' && Array.isArray(n.items) && n.items.some(i => i.label === '画布自检'))
   assert.equal(graphButtons.items[0].action.args.to, 'canvas-smoke')
+  assert.equal(graphButtons.items[1].action, 'html-graph.ask')
+  const ask = await host.invoke('home', { scope, action: 'html-graph.ask' })
+  assert(ask.effects.find(e => e.type === 'insert').text.includes(repo))
+  assert(ask.effects.find(e => e.type === 'insert').text.includes('scripts/export-commit-graph.mjs'))
+  const command = await host.invoke('graph-cmd', { scope, locale: 'zh-CN' })
+  assert(command.effects.find(e => e.type === 'insert').text.includes('dsh-app'))
   host.dispose()
 
   for (let i = 0; i < 122; i++) commit(`历史 ${i}`)

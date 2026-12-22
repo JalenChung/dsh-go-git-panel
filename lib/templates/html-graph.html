@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Git 提交图</title>
+<style>
+*{box-sizing:border-box}
+header{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+h1{font-size:18px;margin:0}
+small{color:var(--dsh-text-3);font-size:12px;overflow-wrap:anywhere}
+.controls{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:10px 0 8px}
+.controls button,.more{min-height:44px;padding:6px 12px;font:inherit;border:1px solid var(--dsh-border);border-radius:var(--dsh-radius);background:transparent;color:var(--dsh-text)}
+.controls button[aria-pressed=true]{color:var(--dsh-accent);background:var(--dsh-surface);border-color:var(--dsh-accent)}
+#count{margin-left:auto}
+.note{margin:6px 0;color:var(--dsh-text-3);font-size:12px;line-height:1.5}
+#scroll{position:relative;overflow:auto;max-height:280px;min-height:70px;border:1px solid var(--dsh-border);border-radius:var(--dsh-radius);background:var(--dsh-surface);overscroll-behavior:contain}
+#board{position:relative}
+#graph{display:block;position:sticky;left:0;top:0;z-index:1;pointer-events:none}
+#commits{list-style:none;margin:0;padding:0;position:relative}
+.commit{display:grid;align-items:stretch;border-bottom:1px solid var(--dsh-border)}
+.commit:last-child{border-bottom:0}
+.commit>.info{min-width:0;text-align:left;padding:9px 8px;border:0;border-radius:0;background:transparent;color:var(--dsh-text);font:inherit;line-height:1.4}
+.commit.selected>.info{background:var(--dsh-bg)}
+.subject{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere;font-weight:600}
+.meta{display:block;font-size:11px;color:var(--dsh-text-3);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top:3px}
+.refs{display:block;color:var(--dsh-accent);font-size:11px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top:2px}
+#detail{border-top:1px solid var(--dsh-border);margin-top:10px;padding-top:10px;line-height:1.5;overflow-wrap:anywhere}
+#detail p{margin:4px 0;font-size:12px;color:var(--dsh-text-2)}
+#detail .subject-full{font-size:14px;color:var(--dsh-text);font-weight:600;user-select:text}
+#detail code{font:12px/1.5 var(--dsh-mono);color:var(--dsh-text-2);user-select:text;overflow-wrap:anywhere}
+.more{display:block;width:100%;margin-top:8px}
+.empty{padding:20px 12px;color:var(--dsh-text-2)}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<header><h1>提交图</h1><small id="repo"></small></header>
+<div class="controls"><button id="all" type="button" aria-pressed="true">全部引用</button><button id="branch" type="button" aria-pressed="false">当前分支</button><small id="count"></small></div>
+<p class="note" id="branch-name"></p>
+<div id="scroll" aria-label="提交历史"><div id="board"><canvas id="graph" aria-hidden="true"></canvas><ol id="commits"></ol><div id="empty" class="empty" hidden>这个范围还没有提交。</div></div></div>
+<section id="detail" aria-live="polite" hidden></section>
+<button class="more" id="more" type="button" hidden>加载更多</button>
+<p class="note" id="status"></p>
+<noscript>需要启用 JavaScript 才能显示提交图。</noscript>
+<script id="graph-data" type="application/json">/*__GRAPH_DATA__*/</script>
+<script>
+(function(){
+'use strict';
+var snapshot=JSON.parse(document.getElementById('graph-data').textContent);
+var $=function(id){return document.getElementById(id)};
+var scope='all',shown=10,selected=null,frame=0,rows=[],laneWidth=44,ROW=68,scroll=$('scroll');
+function data(){return snapshot.scopes[scope]}
+function css(name){return getComputedStyle(document.documentElement).getPropertyValue(name).trim()}
+function node(tag,cls,text){var n=document.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;return n}
+function schedule(){if(frame)return;frame=requestAnimationFrame(function(){frame=0;if(!document.hidden)draw()})}
+function detail(c){
+ selected=c.hash;var box=$('detail');box.replaceChildren();box.hidden=false;
+ box.appendChild(node('p','subject-full',c.subject));
+ box.appendChild(node('p','',c.author+' · '+c.date));
+ box.appendChild(node('code','',c.hash));
+ if(c.refs)box.appendChild(node('p','','引用：'+c.refs));
+ if(c.parents.length)box.appendChild(node('p','','父提交：'+c.parents.map(function(h){return h.slice(0,7)}).join(' · ')));
+ box.appendChild(node('p','',c.head?'当前 HEAD':'点提交可查看信息；本小应用不执行 Git 操作。'));
+ renderSelection();
+}
+function renderSelection(){Array.prototype.forEach.call($('commits').querySelectorAll('.commit'),function(r){r.classList.toggle('selected',r.dataset.hash===selected)})}
+function render(){
+ var d=data();shown=Math.min(shown,Math.max(1,d.commits.length));rows=d.commits.slice(0,shown);
+ var maxLane=rows.reduce(function(m,c){return Math.max(m,c.lane)},0);
+ laneWidth=Math.max(38,(maxLane+1)*14+16);
+ $('repo').textContent=snapshot.repoName;
+ $('branch-name').textContent='分支：'+snapshot.branch+' · 静态快照，点提交看详情，全屏更清楚';
+ $('all').setAttribute('aria-pressed',String(scope==='all'));$('branch').setAttribute('aria-pressed',String(scope==='branch'));
+ $('count').textContent='显示 '+rows.length+' / '+d.total;
+ var list=document.createDocumentFragment();
+ rows.forEach(function(c){
+  var li=node('li','commit');li.style.gridTemplateColumns=laneWidth+'px minmax(0,1fr)';li.dataset.hash=c.hash;
+  var info=node('button','info');info.type='button';info.setAttribute('aria-label','查看提交 '+c.short+'：'+c.subject);
+  info.appendChild(node('span','subject',c.subject));
+  info.appendChild(node('span','meta',c.short+' · '+c.author+' · '+c.date));
+  if(c.refs)info.appendChild(node('span','refs',c.refs));
+  info.onclick=function(){detail(c)};li.appendChild(info);list.appendChild(li);
+ });
+ $('commits').replaceChildren(list);$('empty').hidden=rows.length>0;
+ $('board').style.height=rows.length*ROW+'px';$('board').style.width=Math.max(1,laneWidth+190)+'px';
+ $('more').hidden=shown>=d.commits.length;
+ $('more').textContent='加载更多（本快照）';
+ $('status').textContent=d.hasMore?'快照止于最近 '+d.commits.length+' 条；更早历史需重新生成。':'已到当前范围的历史末端。';
+ if(!rows.some(function(c){return c.hash===selected})){selected=null;$('detail').hidden=true}
+ renderSelection();schedule();
+}
+function draw(){
+ var canvas=$('graph'),board=$('board'),width=laneWidth,height=Math.max(1,rows.length*ROW),viewport=Math.min(scroll.clientHeight||280,height);
+ if(!rows.length){canvas.style.width='0';canvas.style.height='0';return}
+ var dpr=Math.min(devicePixelRatio||1,3.5);canvas.width=Math.ceil(width*dpr);canvas.height=Math.ceil(viewport*dpr);
+ canvas.style.width=width+'px';canvas.style.height=viewport+'px';canvas.style.marginBottom=(-viewport)+'px';
+ var g=canvas.getContext('2d');if(!g)return;g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,width,viewport);
+ g.fillStyle=css('--dsh-surface')||'transparent';g.fillRect(0,0,width,viewport);
+ g.translate(0,-scroll.scrollTop);
+ var colors=[css('--dsh-accent'),css('--dsh-success'),css('--dsh-text-2'),css('--dsh-text-3')].map(function(c,i){return c||['#3D6FD6','#258051','#586372','#9AA0AA'][i]});
+ var gap=14,left=10,maxLane=rows.reduce(function(m,c){return Math.max(m,c.lane)},0);
+ var x=function(l){return left+l*gap+(width-16-(maxLane*gap))/2};
+ var at=Object.create(null);rows.forEach(function(c,i){at[c.hash]=i});
+ g.lineWidth=2;g.lineCap='round';
+ rows.forEach(function(c,i){
+  c.parents.forEach(function(hash,pi){
+   if(!Object.prototype.hasOwnProperty.call(at,hash))return;
+   var j=at[hash],x1=x(c.lane),x2=x(rows[j].lane),y1=i*ROW+ROW/2,y2=j*ROW+ROW/2;
+   g.strokeStyle=colors[c.lane%colors.length];g.setLineDash(c.lane%2?[3,3]:[]);g.beginPath();g.moveTo(x1,y1);
+   if(x1!==x2){var mid=(y1+y2)/2;g.bezierCurveTo(x1,mid-ROW/5,x2,mid-ROW/5,x2,mid);g.bezierCurveTo(x2,mid+ROW/5,x2,y2-ROW/5,x2,y2)}else g.lineTo(x2,y2);
+   g.stroke();
+  });
+ });
+ g.setLineDash([]);
+ rows.forEach(function(c,i){var cx=x(c.lane),cy=i*ROW+ROW/2;g.strokeStyle=colors[c.lane%colors.length];g.fillStyle=g.strokeStyle;g.beginPath();g.arc(cx,cy,c.head?6:4,0,Math.PI*2);if(c.head){g.fillStyle=css('--dsh-surface');g.fill();g.stroke()}else g.fill()});
+}
+function switchScope(next){scope=next;shown=10;selected=null;$('detail').hidden=true;scroll.scrollTop=0;render()}
+$('all').onclick=function(){switchScope('all')};$('branch').onclick=function(){switchScope('branch')};
+$('more').onclick=function(){shown=Math.min(data().commits.length,shown+10);render()};
+scroll.addEventListener('scroll',schedule,{passive:true});
+if(window.ResizeObserver)new ResizeObserver(schedule).observe(scroll);
+document.addEventListener('visibilitychange',function(){if(!document.hidden)schedule()});
+var style=document.querySelector('style[data-dsh-app]');if(style&&window.MutationObserver)new MutationObserver(schedule).observe(style,{childList:true,characterData:true,subtree:true});
+render();
+})();
+</script>
+</body>
+</html>
