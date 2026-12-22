@@ -92,6 +92,7 @@ dsh plugin --profile web add /sdcard/projects/dsh-go-git-panel
 
 - 点按状态条打开首页。
 - 插件操作、后台抓取、AI 终端／手机 shell 命令完成，以及对话回合结束时，会主动刷新状态条。
+  命令完成使用宿主 `session/event` 关联调用 ID，兼容旧桥把工具名变成 `unknown` 的情况，并按会话与调用 ID 去重。
 - 保留 **180 秒轮询**兜底；旧宿主不支持完成事件时，仍可通过定时轮询更新。
 - 待拉取数量依据**已抓取到本地的远端跟踪分支**。它不保证立即知道远端的新提交；需要联网更新时使用拉取／同步，或编辑远端触发抓取。
 - 刷新状态条不会额外发起网络请求，也不会自动推送。
@@ -142,6 +143,7 @@ dsh plugin --profile web add /sdcard/projects/dsh-go-git-panel
 ```sh
 # 状态条即时刷新回归测试（使用临时仓库）
 node tests/strip-refresh.mjs
+node tests/refresh-events.mjs
 
 # 原生插件结构与隔离加载检查
 node ~/.dsh/skills/dsh-go-plugin/kit/bin/check.mjs . --load --lang zh --budget panel
@@ -150,6 +152,7 @@ node ~/.dsh/skills/dsh-go-plugin/kit/bin/check.mjs . --load --lang zh --budget p
 | 文件 | 职责 |
 |---|---|
 | `lib/index.js` | 面板／状态条注册、动作与完成事件处理 |
+| `lib/refresh-events.js` | 宿主工具完成事件关联、筛选、会话隔离与去重 |
 | `lib/views.js` | 四个原生页面的视图树 |
 | `lib/data.js` | 面板数据、设置状态与差异着色 |
 | `lib/git.js` | Git 命令封装、环境注入和信息采集 |
@@ -160,5 +163,6 @@ node ~/.dsh/skills/dsh-go-plugin/kit/bin/check.mjs . --load --lang zh --budget p
 | `lib/state.js` | 仓库绑定与会话界面状态 |
 | `lib/i18n.js` | 中英文文案 |
 | `tests/strip-refresh.mjs` | AI 命令／回合与插件操作刷新回归测试 |
+| `tests/refresh-events.mjs` | 真实结果格式与当前原生桥适配回归测试 |
 
 许可证：[MIT](LICENSE)。

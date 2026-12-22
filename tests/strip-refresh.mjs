@@ -16,6 +16,7 @@ let tick
 let interval
 const actions = new Map()
 const events = new Map()
+let sessionListener
 const emitted = []
 const scope = { sessionId: 'refresh-test' }
 
@@ -25,11 +26,12 @@ function register() {
     interval = ms
     return 1
   }
-  apply({ inject(deps, fn) { fn({ dshGo: {
+  apply({ inject(deps, fn) { fn({ on(id, fn) { if (id === 'session/event') sessionListener = fn }, dshGo: {
     panel(id, config) { actions.set(id, config.actions) },
     on() {},
     strip(id, fn) { fn(scope, value => emitted.push(value.text), { locale: 'zh-CN' }) },
-    onEvent(id, fn) { events.set(id, fn) },
+    // Some host adapters strip payload.type: registration ID must remain sufficient.
+    onEvent(id, fn) { events.set(id, event => { const { type, ...payload } = event; return fn(payload) }) },
   } }) } })
 }
 
@@ -48,7 +50,7 @@ try {
   assert.equal(interval, 180_000)
   assert(events.has('agent.toolDone') && events.has('turn.completed'))
 
-  // CLI push + native Android shell completion: immediate, without polling.
+  // CLI push + the real DSH result payload: call ID is inside message.source.
   fs.writeFileSync(path.join(repo, 'sample.txt'), 'AI change\n')
   git(repo, 'commit', '-am', 'AI change')
   tick()
@@ -59,9 +61,15 @@ try {
   events.get('agent.toolDone')({ scope: { sessionId: 'another-session' }, toolName: 'bash' })
   assert.equal(emitted.length, beforePush, 'events must stay session-local')
   git(repo, 'push')
-  events.get('agent.toolDone')({ scope, toolName: 'mcp__phone__android_shell' })
+  sessionListener({ id: scope.sessionId }, { type: 'tool/call', data: { callId: 'shell-push', name: 'bash' } })
+  sessionListener({ id: scope.sessionId }, { type: 'tool/result', data: { message: { source: { callId: 'shell-push' }, content: [{ type: 'text', text: 'ok' }] } } })
   assert(emitted.length > beforePush)
   assert.match(emitted.at(-1), /∧0/)
+  const afterPush = emitted.length
+  // The bridge may deliver a second completion asynchronously; do not duplicate it.
+  events.get('agent.toolDone')({ scope: { ...scope, callId: 'shell-push' }, toolName: 'bash' })
+  events.get('agent.toolDone')({ scope, toolName: 'unknown' })
+  assert.equal(emitted.length, afterPush)
 
   // CLI pull + turn completion, including tools not named bash/shell.
   git(tmp, 'clone', remote, other)

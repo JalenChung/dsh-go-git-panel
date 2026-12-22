@@ -92,6 +92,7 @@ branch · ✱changed  ∧ahead  ∨behind  ！conflicts
 
 - Tap it to open Home.
 - It refreshes after plugin actions, background fetches, AI terminal/mobile shell completion and conversation turn completion.
+  Host `session/event` tool-call IDs preserve shell identity even when older bridges emit `unknown`; completions are deduplicated per session and call ID.
 - A **180-second polling fallback** remains. Older hosts without completion events still use periodic polling.
 - Behind counts use **locally fetched remote-tracking refs**, not live remote state. New remote commits may not be known immediately; pull/sync or saving a remote URL fetches remote state.
 - Refreshing the strip does not make extra network requests or automatically push.
@@ -142,6 +143,7 @@ Restart the engine after changing code under `lib/`. Use temporary repositories 
 ```sh
 # Event-driven status refresh regression tests (temporary repositories)
 node tests/strip-refresh.mjs
+node tests/refresh-events.mjs
 
 # Native plugin validation and isolated loading
 node ~/.dsh/skills/dsh-go-plugin/kit/bin/check.mjs . --load --lang en --budget panel
@@ -150,6 +152,7 @@ node ~/.dsh/skills/dsh-go-plugin/kit/bin/check.mjs . --load --lang en --budget p
 | File | Responsibility |
 |---|---|
 | `lib/index.js` | Panel/strip registration, action and completion-event handlers |
+| `lib/refresh-events.js` | Host tool-result correlation, filtering, session isolation and deduplication |
 | `lib/views.js` | View trees for the four native pages |
 | `lib/data.js` | Panel data, setup state and diff coloring |
 | `lib/git.js` | Git wrappers, environment injection and collectors |
@@ -160,5 +163,6 @@ node ~/.dsh/skills/dsh-go-plugin/kit/bin/check.mjs . --load --lang en --budget p
 | `lib/state.js` | Repository binding and session UI state |
 | `lib/i18n.js` | Chinese/English text |
 | `tests/strip-refresh.mjs` | AI shell/turn and plugin-action refresh regressions |
+| `tests/refresh-events.mjs` | Real result format and installed native bridge regression tests |
 
 License: [MIT](LICENSE).
