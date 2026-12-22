@@ -1,0 +1,87 @@
+import assert from 'node:assert/strict'
+import fs from 'node:fs'
+import os from 'node:os'
+import path from 'node:path'
+import { execFileSync } from 'node:child_process'
+import { canvasRepositoryData, CANVAS_LIMIT } from '../lib/canvas-data.js'
+import { apply, buildCanvasData } from '../lib/index.js'
+import { ui } from '../lib/state.js'
+
+const kit = path.join(process.env.DSH_HOME ?? path.join(os.homedir(), '.dsh'), 'skills/dsh-go-plugin/kit/lib')
+const { parseManifest } = await import(path.join(kit, 'bridge/manifest.js'))
+const { createTestHost } = await import(path.join(kit, 'testing.js'))
+const root = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..')
+const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'git-panel-canvas-'))
+const repo = path.join(tmp, 'repo')
+const git = (...args) => execFileSync('git', args, { cwd: repo, stdio: 'pipe' })
+const commit = (message, file = 'main.txt') => {
+  fs.appendFileSync(path.join(repo, file), `${message}\n`)
+  git('add', file)
+  git('commit', '-m', message)
+}
+try {
+  fs.mkdirSync(repo)
+  git('init', '-b', 'main')
+  git('config', 'user.name', 'Canvas Test')
+  git('config', 'user.email', 'canvas@example.test')
+  commit('initial')
+  git('switch', '-c', 'feature')
+  commit('feature commit', 'feature.txt')
+  git('switch', 'main')
+  commit('main commit')
+  git('merge', '--no-ff', 'feature', '-m', 'merge feature')
+  const all = canvasRepositoryData(repo)
+  assert.equal(all.commits.length, 4)
+  assert.equal(all.commits[0].parents.length, 2)
+  assert(new Set(all.commits.map(c => c.lane)).size >= 2)
+  assert(all.commits.some(c => c.head))
+  assert(all.commits.every(c => /^[a-f0-9]{40}$/.test(c.hash)))
+  assert(!JSON.stringify(all).includes('image/png'))
+  assert(!JSON.stringify(all).includes('canvas@example.test'))
+  const limited = canvasRepositoryData(repo, { shown: 2 })
+  assert.equal(limited.shown, 2)
+  assert.equal(limited.hasMore, true)
+  const branch = canvasRepositoryData(repo, { scope: 'branch' })
+  assert.equal(branch.scope, 'branch')
+  assert(branch.commits.length <= all.commits.length)
+  assert.equal(canvasRepositoryData(path.join(tmp, 'missing')).repoReady, false)
+
+  const scope = { sessionId: 'canvas-test' }
+  const other = { sessionId: 'canvas-other' }
+  ui(scope).manualRepo = repo
+  ui(scope).canvasShown = 2
+  const host = createTestHost({ dir: root, caps: { app: '2.2.0', features: ['hooks', 'canvas'] } })
+  apply(host.ctx)
+  const feed = host.subscribe('commit-graph', scope)
+  assert.equal(feed.data.shown, 2)
+  assert.equal((await host.invoke('commit-graph', { surface: 'canvas', scope, action: 'graph.more' })).issues.length, 0)
+  assert.equal(ui(scope).canvasShown, 12)
+  assert.equal(buildCanvasData(scope).shown, 4)
+  await host.invoke('commit-graph', { surface: 'canvas', scope, action: 'graph.scope' })
+  assert.equal(ui(scope).canvasScope, 'branch')
+  const hash = buildCanvasData(scope).commits[0].short
+  const opened = await host.invoke('commit-graph', { surface: 'canvas', scope, action: 'canvas.commit.open', value: { hash } })
+  assert.deepEqual(opened.effects, [{ type: 'open', page: 'panel:diff' }])
+  assert.equal(ui(scope).diff.hash, hash)
+  assert.equal(ui(other).diff, null)
+  host.dispose()
+
+  for (let i = 0; i < 122; i++) commit(`历史 ${i}`)
+  const maximum = canvasRepositoryData(repo, { shown: 100000 })
+  assert(maximum.shown <= CANVAS_LIMIT)
+  assert(maximum.hasMore)
+  assert(Buffer.byteLength(JSON.stringify(maximum)) <= 32768)
+
+  const parsed = parseManifest(JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8')), root)
+  assert.deepEqual(parsed.issues.filter(i => i.severity === 'error'), [])
+  for (const features of [['canvas'], []]) {
+    const row = host.contributions({ features })
+    assert(row.contributes.canvases[0].ready)
+    assert.equal(row.contributes.canvases[0].fallbackPanel, 'home')
+  }
+  console.log('PASS: real Git merge graph, branch scope, pagination, bounded JSON and legacy fallback')
+} finally {
+  const target = path.resolve(tmp)
+  assert(target.startsWith(path.resolve(os.tmpdir()) + '/git-panel-canvas-'))
+  fs.rmSync(target, { recursive: true, force: true })
+}

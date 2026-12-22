@@ -31,6 +31,7 @@
   "author": "ggm (JalenChung)",
   "files": [
     "lib",
+    "canvas",
     "cordis.patch.yml",
     "README.md",
     "README.en.md",
@@ -55,7 +56,8 @@
       "clipboard"
     ],
     "capabilities": [
-      "hooks"
+      "hooks",
+      "canvas"
     ],
     "contributes": {
       "composer.strip": [
@@ -147,6 +149,20 @@
           "placement": [
             "plugin"
           ]
+        }
+      ],
+      "canvases": [
+        {
+          "id": "commit-graph",
+          "title": {
+            "zh": "提交图",
+            "en": "Commit graph"
+          },
+          "icon": "chart",
+          "root": "canvas",
+          "entry": "index.html",
+          "placement": ["session.tab", "features", "plugin"],
+          "fallbackPanel": "home"
         }
       ]
     }
