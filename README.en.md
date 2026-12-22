@@ -1,137 +1,164 @@
-# Git Panel — a native Git GUI panel plugin for dsh-go
+# Git Panel
 
-English | [中文](README.md) 
+English | [中文](README.md)
 
-A Git GUI panel plugin built specifically for dsh-go.
-View diffs, manage branches, pull/push, sync with remotes, and more.
-UI text follows the app language setting (Chinese / English).
+A native Git panel for the **dsh-go mobile app**. Browse commit graphs, manage branches, stage and commit changes, resolve conflicts, and pull, push or sync remotes without constantly switching between terminal commands and a small mobile screen.
 
-## Entry points
+- **Mobile-friendly**: four native pages, with three-tab layouts for Changes and Repo settings.
+- **Status at a glance**: a status strip above the composer shows branch, changes, ahead, behind and conflict counts.
+- **Automatic repository detection**: prefers a Git repository in the current session workspace; manual paths and cloning are also supported.
+- **SSH and HTTPS support**: manage keys and tokens while retaining host-key verification.
 
-| Entry | Location | Purpose |
-|---|---|---|
-| Status strip | Above the input box | `branch · ✱changed  ∧to-push  ∨to-pull  ！conflicts`, tap to open Home |
-| Plus tool "Git Panel" | Plus panel | Open Home |
-| Plus tool "Changes" | Plus panel | Open the Changes page |
-| "Git Panel" | Plugin tab / All features / plugin sheet | Home entry |
+> This plugin operates on real Git repositories. Installing it does not automatically commit, push, force-overwrite or clear stashes. Dangerous actions still require interface confirmation.
 
-## Four pages
+## Quick start
 
-1. **Home**: current branch and HEAD author (tap → Repo settings; long names truncate) → Changes entry (`∧n  ∨m`
-   to-push / to-pull) → commit graph (latest 5 by default, "Load more" adds
-    5 each time, tap a commit for its diff). First run shows the
-    pick-repo / clone guide; identity and connections live in Repo settings.
-2. **Repo settings**: three tabs. **Branches** switches / merges / rebases /
-   creates / deletes branches. **Repository** directly displays and edits the
-   local path and remote URL (http(s) / ssh / git@ forms), auto-fetches, and
-   initializes Git. **Identity/Links** manages identity, SSH and tokens.
-3. **Changes**: three tabs. **Changes** stages selected files and opens diffs;
-   **Staged** unstages selected files and commits; **More** collects file and
-   history conflicts, stash and tags. Refresh / push / pull / sync remain above
-   the tabs.
-4. **Diff**: file diff / commit diff / file history, line-colored; file
-   diffs can be staged, unstaged, discarded, or viewed as history.
+### Install
 
-## Repo settings: setup and connections
-
-Initialize Git lives under Repository; SSH and HTTPS tokens live under Identity/Links.
-
-### Initialize Git
-
-- Enter an existing directory and initial branch (defaults to
-  `init.defaultBranch`, otherwise `main`), then run `git init -b <branch>`.
-- Creates `.git` only: nothing is staged, committed, or added to `.gitignore`,
-  and no missing directory is created.
-- Existing repositories and directories inside a repository are refused;
-  system roots, the home directory, and `/sdcard` roots are refused.
-- On success the new repository is selected and Home / status strip refresh.
-
-### SSH key
-
-- Scans `~/.ssh`, first-level `/sdcard/*/.ssh`, and `/home/*/.ssh` first. Existing
-  keys are reused; keys in shared storage are imported into `~/.ssh` (0600).
-- A private key without its `.pub` is reported, not replaced.
-- Otherwise a passphrase-less Ed25519 key is generated at
-  `~/.ssh/id_ed25519`; existing files are never overwritten.
-- Missing `ssh` / `ssh-keygen` only shows the `openssh-client` install command;
-  the plugin never installs it automatically.
-- The panel shows the public key and fingerprint only, with copy / platform key
-  page / SSH test actions.
-- Tests use `StrictHostKeyChecking=accept-new`: the first host fingerprint is
-  recorded and shown; a later change is refused. Host checking is never disabled.
-- An HTTPS remote can be converted to `git@host:owner/repo` (or `ssh://`) after
-  confirmation.
-- An existing user `GIT_SSH_COMMAND` is left untouched.
-
-### HTTPS token
-
-- No token input exists in the panel; only `********` is shown. Copy the token, then
-  send `/git-token` in the chat composer to save it.
-- The token is read from the clipboard and never sent as a message. Clipboard
-  permission is requested once; system clipboard previews may still show it.
-- Saved through `git credential-store` to
-  `~/.dsh/dsh-go/git-panel-credentials` (0600), used only by this plugin's Git
-  commands; `~/.gitconfig` and repository config are not changed.
-- Multiple hosts are supported; the list shows host and username only, with
-  tap-to-select and confirmed deletion.
-- "Test current remote" is available for HTTPS remotes; tokens can also be saved
-  before cloning and are then used automatically.
-- Error text is redacted so `https://user:token@host` never appears.
-
-## Implementation notes
-
-- **Errors**: operation and validation failures use native app toasts (40 characters
-  maximum), never a top-of-panel error block. True error confirmation dialogs are
-  not supported by the current plugin interface. Conflict warnings remain on Changes;
-  file read failures appear in the diff content area with retry guidance.
-- **Diff**: data-driven segmented monospace text (+ green − red @@ blue).
-- **Commit graph**: lanes parsed from `git log --graph`, rendered to PNG by
-  the zero-dependency `lib/png.js` (dots / merge curves / HEAD ring), bitmap
-  text for dates; one block per 5 rows (image height cap 320dp), the 8dp
-  seam between blocks is an app limitation and is explained under the graph.
-
-Known limits (app rendering rules): two-column layouts need each column
-≥ 136dp × font scale, otherwise they stack; very large system fonts can
-misalign the graph and text.
-
-## Install / uninstall
+Run this in dsh-go's local Ubuntu environment:
 
 ```sh
-dsh plugin --profile web add /sdcard/projects/dsh-go-git-panel   # install (link; keep the directory)
-dsh plugin --profile web remove dsh-go-git-panel                  # uninstall
-# After editing lib/, restart the engine from the app's Engine page
+dsh plugin --profile web add /sdcard/projects/dsh-go-git-panel
 ```
 
-## Self-check
+Use your own plugin directory if it differs. Installation links the local directory, so **do not delete it after installation**.
+
+Restart the engine from the app's Engine page, then open the panel from Plugins, All features, or the Git status strip above the composer.
+
+### Select or initialize a repository
+
+1. **Existing repository**: tap a detected directory or enter its local path.
+2. **New repository**: open Repo settings → Repository → Initialize Git and enter an existing directory and initial branch.
+3. **Clone**: enter the remote URL and destination on Home. A blank destination uses the last URL segment.
+4. Before committing, set a name and email under Repo settings → Identity/Links, for this repository or globally.
+
+Initialization only creates `.git`; it does not create missing directories, automatically commit or generate `.gitignore`. Existing repositories, nested repositories and system roots are refused.
+
+## Pages and actions
+
+| Page | Main content |
+|---|---|
+| **Home** | Current branch and HEAD author, Changes entry, commit graph, repository selection/cloning |
+| **Repo settings** | Branches, Repository and Identity/Links tabs |
+| **Changes** | Changes, Staged and More tabs |
+| **Diff** | File diffs, commit diffs, file history and line coloring |
+
+### Home
+
+- Tap the current branch to open Repo settings. Its subtitle shows the HEAD commit author, “Identity not set” when missing, or an ellipsis for long names.
+- The graph starts with the latest **5 commits**. Load more adds **5 each time**, up to 120 displayed commits.
+- Tap a commit for its diff; switch between all branches and the current branch.
+- This author is recorded in HEAD, not the identity that will be used for the next commit.
+
+### Repo settings
+
+**Branches**: switch, merge, rebase, create and switch, or delete branches. Git refuses deletion of unmerged branches.
+
+**Repository**:
+
+- Local paths and remote URLs are directly visible; tap Edit to change them. Saving a remote triggers a fetch.
+- Supports `https://…`, `ssh://…` and `git@host:owner/repo` URLs.
+- Initial branch defaults to `init.defaultBranch`, or `main` if unset.
+
+**Identity/Links**:
+
+- View repository and global commit identities separately; tap Edit identity to save.
+- Manage SSH keys and connection tests.
+- Manage HTTPS token targets, test the current remote and confirm credential deletion.
+
+### Changes
+
+Stats, refresh, push, pull and sync remain above the tabs.
+
+- **Changes**: select unstaged/untracked files, stage them or open diffs; select all is supported.
+- **Staged**: select staged files, unstage or open diffs, enter a commit message and commit.
+- **More**: collect file conflicts, handle unrelated histories, stash changes, restore/clear stashes and create/delete tags.
+
+Resolve ordinary file conflicts by editing file contents, then staging and committing. Unrelated histories are different from content conflicts: options include merging both histories, backing up local commits before using the remote, or force-pushing local commits over the remote.
+
+### Diff
+
+- File diffs support staging, unstaging, discarding changes and viewing file history.
+- Commit diffs support cherry-pick, revert, copying the hash and resetting to that commit.
+- Discarding changes, resetting and clearing stashes require confirmation. Use them carefully.
+
+## Status strip and automatic refresh
+
+The strip above the composer follows this format:
+
+```text
+branch · ✱changed  ∧ahead  ∨behind  ！conflicts
+```
+
+- Tap it to open Home.
+- It refreshes after plugin actions, background fetches, AI terminal/mobile shell completion and conversation turn completion.
+- A **180-second polling fallback** remains. Older hosts without completion events still use periodic polling.
+- Behind counts use **locally fetched remote-tracking refs**, not live remote state. New remote commits may not be known immediately; pull/sync or saving a remote URL fetches remote state.
+- Refreshing the strip does not make extra network requests or automatically push.
+
+## SSH keys
+
+- Scans `~/.ssh`, first-level `/sdcard/*/.ssh` and `/home/*/.ssh`, preferring existing keys.
+- Private keys in shared storage are imported into `~/.ssh` with `0600` permissions. A missing `.pub` is reported, not replaced.
+- If no usable key exists, generates a passphrase-less Ed25519 key at `~/.ssh/id_ed25519`, without overwriting existing files.
+- Missing `ssh` / `ssh-keygen` shows an `openssh-client` installation hint; the plugin never installs it automatically.
+- The panel shows only public keys and fingerprints, with copy, platform key-page and connection-test actions.
+- Uses `StrictHostKeyChecking=accept-new`: records the first host fingerprint and refuses later changes. Host checking is never disabled.
+- Existing `GIT_SSH_COMMAND` is left untouched. HTTPS remotes can be switched to SSH after confirmation.
+
+## HTTPS tokens
+
+1. Set the token host and username under Identity/Links, or use a recognized HTTPS remote target.
+2. Copy the token and send `/git-token` in the chat composer.
+3. The panel displays only `********`; it has no token input and never sends the token as a chat message.
+
+Credentials are stored through `git credential-store` in `~/.dsh/dsh-go/git-panel-credentials` (`0600`), used only by this plugin's Git commands. They are not written to `~/.gitconfig`, plugin state or repository configuration. Multiple hosts, remote tests and confirmed deletion are supported.
+
+> Clipboard access requires permission. System clipboard previews may reveal the token: let the preview disappear before `/git-token`, then clear the clipboard after use. Errors redact URLs containing credentials.
+
+## Troubleshooting
+
+| Symptom | What to check |
+|---|---|
+| Plugin is missing | Confirm the local native bridge is available, restart the engine and reopen |
+| Branch/remote is empty | Select a repository and check that it is a valid Git worktree |
+| Behind count does not change | Behind uses fetched remote-tracking refs; pull/sync to update them |
+| SSH authentication fails | Check the public/private key pair and host fingerprint under Identity/Links |
+| HTTPS authentication fails | Check the token host, username and saved credentials |
+| Commands are unavailable | Check Git/OpenSSH availability in the local Ubuntu environment |
+
+## Compatibility and limits
+
+- The supported **DSH engine range** is declared in `package.json`: DSH `0.2.x` and the declared `0.3.x` range.
+- Existing project notes record testing with **App v2.0.0**. Other App versions need their own control/event compatibility checks; opening a panel does not verify every feature. Unsupported newer controls may fall back to plain text.
+- Commit-graph text is rasterized into PNGs and depends on **Android font paths**. Rendering may fail on remote hosts, emulators or Windows.
+- Two-column layouts require at least `136dp × font scale` per column and stack when too narrow. Large system font sizes can misalign graph and text.
+- Diff rendering has bounded output; large files and commits show truncation notices.
+
+## Development and checks
+
+Restart the engine after changing code under `lib/`. Use temporary repositories when testing to avoid dangerous operations on real projects.
 
 ```sh
-node ~/.dsh/skills/dsh-go-plugin/kit/bin/check.mjs . --load --lang zh --budget panel
+# Event-driven status refresh regression tests (temporary repositories)
+node tests/strip-refresh.mjs
+
+# Native plugin validation and isolated loading
+node ~/.dsh/skills/dsh-go-plugin/kit/bin/check.mjs . --load --lang en --budget panel
 ```
 
-## Roadmap
+| File | Responsibility |
+|---|---|
+| `lib/index.js` | Panel/strip registration, action and completion-event handlers |
+| `lib/views.js` | View trees for the four native pages |
+| `lib/data.js` | Panel data, setup state and diff coloring |
+| `lib/git.js` | Git wrappers, environment injection and collectors |
+| `lib/ssh.js` | Key discovery, generation/import and connection tests |
+| `lib/token.js` | HTTPS credential storage, redaction and remote tests |
+| `lib/graph.js` | Commit topology parsing and graph layout |
+| `lib/png.js` | Zero-dependency PNG encoder |
+| `lib/state.js` | Repository binding and session UI state |
+| `lib/i18n.js` | Chinese/English text |
+| `tests/strip-refresh.mjs` | AI shell/turn and plugin-action refresh regressions |
 
-Commit search / blame / interactive rebase / remote management / worktrees, etc.
-
-## Directory layout
-
-```
-package.json      dshGo manifest (entries, panels)
-cordis.patch.yml  host patch
-lib/index.js      panel / strip registration + all action handlers
-lib/views.js      view trees for the four pages
-lib/data.js       per-panel data builders (diff coloring, graph blocks, setup state)
-lib/git.js        git wrappers, environment injection (SSH / Token), collectors
-lib/ssh.js        SSH folder scan, key generation/import, connection test
-lib/token.js      HTTPS token store, redaction, remote test
-lib/graph.js      commit topology parsing + lane layout + block rendering
-lib/png.js        zero-dependency PNG encoder + raster primitives
-lib/state.js      repository binding and UI state
-lib/i18n.js       Chinese / English strings
-```
-
-## Special things to note
-
-### compatibility. 
-
-- **Compatibility of version:** All functions have only been tested based on version v2.0.0. In older versions, it cannot be guaranteed that everything will work properly. Controls that are not supported in the old version will be displayed in the form of base text.
-- **Compatibility of operating environment:** Due to the limited space of the mobile phone interface, git graph has to rasterize some of the text. Therefore, git graph relies on the Android font path, and it is very likely to encounter the problem of graphic rendering failure in remote hosts, emulators, and windows systems
+License: [MIT](LICENSE).

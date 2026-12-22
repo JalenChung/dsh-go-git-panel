@@ -54,6 +54,9 @@
     "wants": [
       "clipboard"
     ],
+    "capabilities": [
+      "hooks"
+    ],
     "contributes": {
       "composer.strip": [
         {
