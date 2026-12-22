@@ -1,8 +1,8 @@
 # Git Panel 项目记录
 
-## 待排查：状态条与 Git 仓库／面板不同步
+## 状态条即时刷新问题记录（已修复）
 
-- 状态：暂时保留，后续修改相关代码时重新验证，不视为已经解决。
+- 状态：事件适配修复已完成并回归验证；2026-12-22 14:40（北京时间）用户现场观察反馈刷新已恢复正常。
 - 用户反馈：状态条变量信息与实际 Git 仓库、插件面板仍有延后或不一致。
 - 已实施的刷新机制：插件动作、后台 fetch、AI shell 工具完成、对话回合结束时刷新；每 180 秒轮询兜底。刷新按会话隔离。
 - 最近核对环境：2026-12-22，App 2.2.0+12202012，DSH 0.3.0-rc.2，原生桥 0.5.0。
@@ -13,5 +13,6 @@
 - 2026-12-22 再次复现：0.3.0 提交／推送后状态条仍未及时更新。
 - 已确认事件适配缺陷：当前 DSH 的 tool/result 调用 ID 在 `data.message.source.callId`，原生桥 0.5.0 却读取 `data.callId` / `data.id`。合成真实格式事件调用桥的 HooksRuntime，得到 `agent.toolDone.toolName = unknown`，导致插件对 bash / shell / terminal / exec 的筛选跳过即时刷新。
 - 因此当前的 agent.toolDone 即时刷新在当前桥版本存在失效路径，不能把临时仓库模拟事件测试通过视为实际链路已验证。turn.completed 仍是另一个刷新入口，但本次用户现场尚未证明它正常送达或状态条订阅仍存活。
-- 修复方案（现已实施）：插件直接监听宿主 session/event，按 message.source.callId 对应工具名刷新，并保留会话隔离、去重及轮询兜底；不修改系统原生桥。真实 App 验证仍待完成。
-- 后续已实施：新增 lib/refresh-events.js，直接关联宿主 tool/call 与 tool/result，兼容 message.source.callId；原生与桥完成事件按会话／调用 ID 去重。测试包含当前桥 HooksRuntime 与真实 DSH 结果格式。真实 App 仍需重启后验证，保留轮询兜底。
+- 修复方案（现已实施）：插件直接监听宿主 session/event，按 message.source.callId 对应工具名刷新，并保留会话隔离、去重及轮询兜底；不修改系统原生桥。后续用户现场确认见最新记录。
+- 后续已实施：新增 lib/refresh-events.js，直接关联宿主 tool/call 与 tool/result，兼容 message.source.callId；原生与桥完成事件按会话／调用 ID 去重。测试包含当前桥 HooksRuntime 与真实 DSH 结果格式，回归已通过。
+- 用户确认：14:40 反馈“我观察到是可以了”，作为修复后的真实 App 现场验证记录；0.3.1 仅包含该修复和文档更新。未抓取的新远端提交仍以已 fetch 的远端跟踪分支为准，其余未具完整调用栈的 Flutter 异常不因此宣称已解决。
