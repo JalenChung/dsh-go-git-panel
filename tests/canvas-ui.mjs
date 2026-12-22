@@ -55,7 +55,7 @@ elements.get('graph-canvas').getContext = () => ctx
 const fragments = []
 const document = {
   getElementById: id => elements.get(id),
-  documentElement: { style: { setProperty() {} } },
+  documentElement: { style: { setProperty() {} }, dataset: {}, scrollHeight: 1600 },
   querySelector: () => new Element(),
   createElement: tag => new Element(tag),
   createDocumentFragment: () => { const f = new Element('fragment'); fragments.push(f); return f },

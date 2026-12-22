@@ -34,14 +34,9 @@
   // Canvas bridges are candidates only, not a verified dsh-go webpage protocol.
   // Integration should use GitGraphCanvas.setDispatcher(fn).
   function sendToHost(action, args) {
-    if (dispatcher) { dispatcher(action, args); return true; }
-    var payload = { action: action, args: args };
-    if (window.dshGo && typeof window.dshGo.postMessage === 'function') {
-      window.dshGo.postMessage(payload); return true;
-    }
-    var handler = window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.dshGo;
-    if (handler && typeof handler.postMessage === 'function') {
-      handler.postMessage(payload); return true;
+    if (dispatcher) return dispatcher(action, args);
+    if (window.dshCanvas && typeof window.dshCanvas.invoke === 'function') {
+      return window.dshCanvas.invoke(action, args).then(function () { return true }, function () { return false });
     }
     // Offline/manual tests stay local; do not pretend the action reached a host.
     console.info('GitGraphCanvas dispatch (no bridge):', action, args);
@@ -63,11 +58,38 @@
       if (state) { state.error = tr('error'); renderStatus(); }
       return false;
     }
+    if (result && typeof result.then === 'function') {
+      return result.then(function (ok) {
+        if (ok === false) {
+          clearBusy(action, args);
+          if (state) { state.error = tr('error'); renderStatus(); }
+          return false;
+        }
+        clearBusy(action, args);
+        return true;
+      }, function () {
+        clearBusy(action, args);
+        if (state) { state.error = tr('error'); renderStatus(); }
+        return false;
+      });
+    }
     busyAction = action === 'canvas.commit.open' ? 'commit:' + args.hash : action;
     if (action === 'graph.scope' && state) state.scope = args.scope;
     updateButtons();
     renderStatus();
     return result;
+  }
+
+  function clearBusy(action, args) {
+    var pending = action === 'canvas.commit.open' ? 'commit:' + args.hash : action;
+    if (busyAction !== pending) return;
+    busyAction = null;
+    updateButtons();
+    renderStatus();
+  }
+
+  function updateTheme(theme) {
+    if (theme && typeof theme === 'object') scheduleDraw();
   }
 
   function setDispatcher(fn) {
@@ -240,7 +262,7 @@
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, width, height);
     ctx.translate(0, -scroll.scrollTop);
-    var dark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+    var dark = document.documentElement.dataset.dshTheme === 'dark' || (document.documentElement.dataset.dshTheme !== 'light' && window.matchMedia('(prefers-color-scheme: dark)').matches);
     var colors = dark ? ['#80bdec', '#7cd7bf', '#c6a0ec', '#eda476', '#b1cf85', '#ed9fc4', '#94b6f0', '#dbc078'] : palette;
     var center = function (lane) { return graphWidth / 2 + (lane - (laneCount - 1) / 2) * laneGap; };
     var point = function (index) { return (index + .5) * rowHeight; };
@@ -277,7 +299,7 @@
     frame = window.requestAnimationFrame(draw);
   }
 
-  window.GitGraphCanvas = { update: update, dispatch: dispatch, setDispatcher: setDispatcher };
+  window.GitGraphCanvas = { update: update, dispatch: dispatch, setDispatcher: setDispatcher, updateTheme: updateTheme };
   $('home').addEventListener('click', function () { dispatch('nav.home'); });
   $('refresh').addEventListener('click', function () { dispatch('graph.refresh'); });
   $('more').addEventListener('click', function () { dispatch('graph.more'); });

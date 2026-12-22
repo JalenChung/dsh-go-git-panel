@@ -1,0 +1,72 @@
+import assert from 'node:assert/strict'
+import fs from 'node:fs'
+import path from 'node:path'
+import { fileURLToPath } from 'node:url'
+
+// Run the App's verified v2.2.0-run.2 bootstrap, not an invented bridge.
+class Window {}
+class Document {}
+Object.defineProperty(Document.prototype, 'hidden', { get() { return false }, configurable: true })
+class HTMLDocument extends Document {}
+const frames = []
+const window = new Window()
+window.DshGoCanvas = { postMessage: raw => frames.push(JSON.parse(raw)) }
+window.setTimeout = globalThis.setTimeout
+window.clearTimeout = globalThis.clearTimeout
+window.setInterval = globalThis.setInterval
+window.clearInterval = globalThis.clearInterval
+window.requestAnimationFrame = globalThis.requestAnimationFrame
+window.cancelAnimationFrame = globalThis.cancelAnimationFrame
+window.addEventListener = () => {}
+window.devicePixelRatio = 3.25
+window.innerHeight = 700
+window.matchMedia = () => ({ matches: false, addEventListener() {} })
+window.requestAnimationFrame = () => 0
+window.getComputedStyle = () => ({ getPropertyValue: () => '224px' })
+const document = Object.assign(new Document(), {
+  documentElement: { dataset: {}, scrollHeight: 1600, style: { setProperty() {}, getPropertyValue: () => '224px' } },
+  querySelectorAll: () => [], dispatchEvent() {},
+  getElementById: () => ({ addEventListener() {}, setAttribute() {}, style: { setProperty() {} }, getBoundingClientRect: () => ({ width: 400 }) }),
+  querySelector: () => ({ setAttribute() {} }),
+})
+const timerIds = []
+const context = {
+  window, document, Window, Document, HTMLDocument, console,
+  Event: class { constructor(type) { this.type = type } },
+  setTimeout(fn, ms, ...args) { const id = globalThis.setTimeout(fn, ms, ...args); timerIds.push(id); return id },
+  clearTimeout: globalThis.clearTimeout,
+  setInterval(fn, ms, ...args) { const id = globalThis.setInterval(fn, ms, ...args); timerIds.push(id); return id },
+  clearInterval: globalThis.clearInterval,
+}
+const run = file => new Function('window', 'document', 'Window', 'Document', 'HTMLDocument', 'console', 'Event', 'setTimeout', 'clearTimeout', 'setInterval', 'clearInterval', fs.readFileSync(fileURLToPath(new URL(file, import.meta.url)), 'utf8'))
+try {
+  run('./fixtures/canvas-boot.js')(window, document, Window, Document, HTMLDocument, console, context.Event, context.setTimeout, context.clearTimeout, context.setInterval, context.clearInterval)
+  run('../canvas/graph.js')(window, document, Window, Document, HTMLDocument, console, context.Event, context.setTimeout, context.clearTimeout, context.setInterval, context.clearInterval)
+  run('../canvas/host.js')(window, document, Window, Document, HTMLDocument, console, context.Event, context.setTimeout, context.clearTimeout, context.setInterval, context.clearInterval)
+  assert.equal(frames.length, 1)
+  assert.deepEqual({ type: frames[0].t, nonce: frames[0].nonce, seq: frames[0].seq, height: frames[0].height }, { type: 'ready', nonce: 'canvas-test-nonce', seq: 1, height: 1600 })
+  const themes = []
+  const updates = []
+  window.GitGraphCanvas.update = data => updates.push(data)
+  window.GitGraphCanvas.updateTheme = theme => themes.push(theme)
+  const deliver = window.__dshGoCanvas._deliver
+  deliver({ t: 'init', p: { v: 1, locale: 'en-US', theme: { dark: true }, data: { version: 1, commits: [] } } })
+  assert.equal(updates[0].locale, 'en')
+  assert(themes.length >= 1)
+  deliver({ t: 'state.patch', p: { rev: 2, data: { version: 1, commits: [{ hash: 'test' }] } } })
+  assert.equal(updates.length, 2)
+  const pending = window.GitGraphCanvas.dispatch('graph.refresh', {})
+  const invocation = frames.at(-1)
+  assert.equal(invocation.t, 'invoke')
+  assert.equal(invocation.actionId, 'graph.refresh')
+  assert.equal(invocation.payload.nonce, undefined, 'nonce is added only by the App bootstrap')
+  deliver({ t: 'invoke.result', p: { reqId: invocation.reqId, ok: true } })
+  assert.equal(await pending, true)
+  assert(frames.every((f, i) => f.nonce === 'canvas-test-nonce' && f.seq === i + 1))
+  const bad = window.GitGraphCanvas.dispatch('graph.more', {})
+  deliver({ t: 'invoke.result', p: { reqId: frames.at(-1).reqId, ok: false, error: 'gesture-required' } })
+  assert.equal(await bad, false)
+  console.log('PASS: official App bootstrap, ready, init/patch, locale, native invoke and RPC errors')
+} finally {
+  for (const id of timerIds) { globalThis.clearTimeout(id); globalThis.clearInterval(id) }
+}
