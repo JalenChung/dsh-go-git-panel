@@ -25,6 +25,7 @@ window.requestAnimationFrame = () => 0
 window.getComputedStyle = () => ({ getPropertyValue: () => '224px' })
 const document = Object.assign(new Document(), {
   documentElement: { dataset: {}, scrollHeight: 1600, style: { setProperty() {}, getPropertyValue: () => '224px' } },
+  addEventListener(name, fn) { if (name === 'DOMContentLoaded') this.readyCallback = fn },
   querySelectorAll: () => [], dispatchEvent() {},
   getElementById: () => ({ addEventListener() {}, setAttribute() {}, style: { setProperty() {} }, getBoundingClientRect: () => ({ width: 400 }) }),
   querySelector: () => ({ setAttribute() {} }),
@@ -39,18 +40,21 @@ const context = {
   clearInterval: globalThis.clearInterval,
 }
 const run = file => new Function('window', 'document', 'Window', 'Document', 'HTMLDocument', 'console', 'Event', 'setTimeout', 'clearTimeout', 'setInterval', 'clearInterval', fs.readFileSync(fileURLToPath(new URL(file, import.meta.url)), 'utf8'))
+const themes = []
+const updates = []
 try {
   run('./fixtures/canvas-boot.js')(window, document, Window, Document, HTMLDocument, console, context.Event, context.setTimeout, context.clearTimeout, context.setInterval, context.clearInterval)
-  run('../canvas/graph.js')(window, document, Window, Document, HTMLDocument, console, context.Event, context.setTimeout, context.clearTimeout, context.setInterval, context.clearInterval)
   run('../canvas/host.js')(window, document, Window, Document, HTMLDocument, console, context.Event, context.setTimeout, context.clearTimeout, context.setInterval, context.clearInterval)
-  assert.equal(frames.length, 1)
-  assert.deepEqual({ type: frames[0].t, nonce: frames[0].nonce, seq: frames[0].seq, height: frames[0].height }, { type: 'ready', nonce: 'canvas-test-nonce', seq: 1, height: 1600 })
-  const themes = []
-  const updates = []
-  window.GitGraphCanvas.update = data => updates.push(data)
-  window.GitGraphCanvas.updateTheme = theme => themes.push(theme)
+  assert.equal(frames[0].t, 'ready', 'ready must be sent before graph executes')
   const deliver = window.__dshGoCanvas._deliver
   deliver({ t: 'init', p: { v: 1, locale: 'en-US', theme: { dark: true }, data: { version: 1, commits: [] } } })
+  assert.equal(updates.length, 0, 'early init must be queued until rendering is available')
+  run('../canvas/graph.js')(window, document, Window, Document, HTMLDocument, console, context.Event, context.setTimeout, context.clearTimeout, context.setInterval, context.clearInterval)
+  assert.equal(frames.length, 1)
+  assert.deepEqual({ type: frames[0].t, nonce: frames[0].nonce, seq: frames[0].seq, height: frames[0].height }, { type: 'ready', nonce: 'canvas-test-nonce', seq: 1, height: 1600 })
+  window.GitGraphCanvas.update = data => updates.push(data)
+  window.GitGraphCanvas.updateTheme = theme => themes.push(theme)
+  document.readyCallback()
   assert.equal(updates[0].locale, 'en')
   assert(themes.length >= 1)
   deliver({ t: 'state.patch', p: { rev: 2, data: { version: 1, commits: [{ hash: 'test' }] } } })

@@ -4,24 +4,37 @@
  */
 (function () {
   'use strict'
-  var graph = window.GitGraphCanvas
   var host = window.dshCanvas
-  if (!graph || !host || typeof host.ready !== 'function' || typeof host.invoke !== 'function') return
+  if (!host || typeof host.ready !== 'function' || typeof host.invoke !== 'function') return
+  var init = null
+  var patch = null
+  var theme = null
+  var appliedTheme = false
 
-  graph.setDispatcher(function (action, args) {
+  function apply() {
+    var graph = window.GitGraphCanvas
+    if (!graph) return
+    if (init) graph.updateTheme(init.theme)
+    if (!appliedTheme && theme) { graph.updateTheme(theme); appliedTheme = true }
+    var data = patch || (init && init.data)
+    if (data) {
+      var locale = init && init.locale && init.locale.indexOf('en') === 0 ? 'en' : data.locale
+      graph.update(Object.assign({}, data, { locale: locale }))
+    }
+  }
+  host.onInit(function (message) { init = message; apply() })
+  host.onPatch(function (message) { patch = message.data || null; apply() })
+  host.onTheme(function (value) { theme = value; appliedTheme = false; apply() })
+  document.addEventListener('DOMContentLoaded', apply)
+
+  // Dispatch is only reachable after the deferred graph script has loaded.
+  window.__gitGraphDispatch = function (action, args) {
+    var graph = window.GitGraphCanvas
+    if (!graph) return Promise.resolve(false)
     return host.invoke(action, args).then(function () { return true }, function () { return false })
-  })
-  host.onInit(function (message) {
-    graph.updateTheme(message.theme)
-    if (message.data) graph.update(Object.assign({}, message.data, { locale: message.locale && message.locale.indexOf('en') === 0 ? 'en' : 'zh' }))
-  })
-  host.onPatch(function (message) {
-    // App currently delivers full snapshots, not arbitrary RPC deltas.
-    if (message.data) graph.update(message.data)
-  })
-  host.onTheme(function (theme) { graph.updateTheme(theme) })
+  }
 
-  // Synchronous: the off-screen shim may pause timers. Ping/pong is handled by
-  // the App's injected stub, not by a plugin-owned interval or guessed message.
+  // Ready must not depend on successful graph rendering. Deferred scripts are
+  // parsed before this one; the App can send init before graph's first paint.
   host.ready(document.documentElement.scrollHeight || window.innerHeight || 320)
 })()

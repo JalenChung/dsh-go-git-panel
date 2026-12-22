@@ -31,9 +31,9 @@
     return node;
   }
 
-  // Canvas bridges are candidates only, not a verified dsh-go webpage protocol.
-  // Integration should use GitGraphCanvas.setDispatcher(fn).
+  // Native transport lives in host.js; rendering remains independently testable.
   function sendToHost(action, args) {
+    if (window.__gitGraphDispatch) return window.__gitGraphDispatch(action, args);
     if (dispatcher) return dispatcher(action, args);
     if (window.dshCanvas && typeof window.dshCanvas.invoke === 'function') {
       return window.dshCanvas.invoke(action, args).then(function () { return true }, function () { return false });
