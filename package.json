@@ -51,6 +51,9 @@
       "en": "Git Panel"
     },
     "icon": "fork",
+    "wants": [
+      "clipboard"
+    ],
     "contributes": {
       "composer.strip": [
         {
@@ -79,6 +82,21 @@
           "panel": "changes"
         }
       ],
+      "composer.commands": [
+        {
+          "id": "token-cmd",
+          "name": "git-token",
+          "label": {
+            "zh": "存 Token",
+            "en": "Save Token"
+          },
+          "description": {
+            "zh": "从剪贴板保存 Git HTTPS Token",
+            "en": "Save a Git HTTPS token from the clipboard"
+          },
+          "icon": "save"
+        }
+      ],
       "panels": [
         {
           "id": "home",
@@ -97,8 +115,8 @@
         {
           "id": "branches",
           "title": {
-            "zh": "分支操作",
-            "en": "Branches"
+            "zh": "仓库设置",
+            "en": "Repo settings"
           },
           "icon": "wrench",
           "placement": [
