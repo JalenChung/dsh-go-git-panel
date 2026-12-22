@@ -47,4 +47,13 @@ try{
  const first=elements.get('commits').children[0],info=first.children[0];info.onclick();assert.equal(elements.get('detail').hidden,false);assert(elements.get('detail').children[2].textContent.length===40);assert(first.classList.contains('selected'))
  elements.get('branch').onclick();flush();assert.equal(elements.get('commits').children.length,10);assert.equal(elements.get('branch').attributes['aria-pressed'],'true');assert.equal(elements.get('all').attributes['aria-pressed'],'false');assert.equal(elements.get('detail').hidden,true)
  console.log('PASS: Canvas nodes/curves, bounded viewport, more, commit detail and branch scope')
+ const reply=fs.readFileSync(new URL('./fixtures/html-graph-reply.html',import.meta.url),'utf8')
+ elements.clear();for(const id of htmlIds)elements.set(id,new Element());curves.length=0;arcs.length=0;frames.length=0
+ const replySource=reply.match(/<script>([\s\S]*?)<\/script>/)[1]
+ new Function('window','document','getComputedStyle','devicePixelRatio','ResizeObserver','MutationObserver','requestAnimationFrame',replySource)(window,document,()=>({getPropertyValue:k=>colors[k]}),3.25,window.ResizeObserver,window.MutationObserver,fn=>{frames.push(fn);return frames.length})
+ flush();assert.equal(elements.get('commits').children.length,6);assert(arcs.length>=6);assert.equal(elements.get('graph').height,910)
+ elements.get('commits').children[0].children[0].onclick();assert.equal(elements.get('detail').children[2].textContent.length,40)
+ elements.get('branch').onclick();flush();assert.equal(elements.get('commits').children.length,6);assert.equal(elements.get('detail').hidden,true)
+ assert(!reply.includes('data:image/png'));assert(!reply.includes('https://'))
+ console.log('PASS: exact delivered six-commit HTML renders Canvas and supports scope and detail')
 }finally{assert(path.resolve(tmp).startsWith(path.resolve(os.tmpdir())+'/git-panel-html-ui-'));fs.rmSync(tmp,{recursive:true,force:true})}
