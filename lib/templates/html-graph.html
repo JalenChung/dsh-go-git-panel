@@ -18,9 +18,9 @@ small{color:var(--dsh-text-3);font-size:12px;overflow-wrap:anywhere}
 #board{position:relative}
 #graph{display:block;position:sticky;left:0;top:0;z-index:1;pointer-events:none}
 #commits{list-style:none;margin:0;padding:0;position:relative}
-.commit{display:grid;align-items:stretch;border-bottom:1px solid var(--dsh-border)}
+.commit{height:96px;display:grid;align-items:stretch;border-bottom:1px solid var(--dsh-border)}
 .commit:last-child{border-bottom:0}
-.commit>.info{min-width:0;text-align:left;padding:9px 8px;border:0;border-radius:0;background:transparent;color:var(--dsh-text);font:inherit;line-height:1.4}
+.commit>.info{min-width:0;overflow:hidden;text-align:left;padding:9px 8px;border:0;border-radius:0;background:transparent;color:var(--dsh-text);font:inherit;line-height:1.4}
 .commit.selected>.info{background:var(--dsh-bg)}
 .subject{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere;font-weight:600}
 .meta{display:block;font-size:11px;color:var(--dsh-text-3);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top:3px}
@@ -49,7 +49,7 @@ small{color:var(--dsh-text-3);font-size:12px;overflow-wrap:anywhere}
 'use strict';
 var snapshot=JSON.parse(document.getElementById('graph-data').textContent);
 var $=function(id){return document.getElementById(id)};
-var scope='all',shown=10,selected=null,frame=0,rows=[],laneWidth=44,ROW=68,scroll=$('scroll');
+var scope='all',shown=10,selected=null,frame=0,rows=[],laneWidth=44,ROW=96,scroll=$('scroll');
 function data(){return snapshot.scopes[scope]}
 function css(name){return getComputedStyle(document.documentElement).getPropertyValue(name).trim()}
 function node(tag,cls,text){var n=document.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;return n}
