@@ -336,3 +336,5 @@ Git 首页现在提供「原生参数自检」和「参数提交图」两个按�
 现将canvas-draw-primitives改为120×120「小尺寸组合自检」，同时绘制圆、直线和文字，使用已成功的120×120尺寸，不含Git或setTransform，用于区分320×180组合与120×120组合。
 
 提交图canvas-probe-graph改为120×120 Canvas，只绘制真实Git节点和连线，提交短哈希与说明通过document.createElement/textContent写入labels，不再调用Canvas fillText。保留queueMicrotask调度与probe字段真实Git JSON，不生成PNG。当前声明/注册为draw-primitives与probe-graph，直线/尺寸/文字自检源码保留但暂不占入口。须重启内核后从首页分别测试小尺寸组合自检与无缩放提交图：组合成功则尺寸加组合是重点；提交图成功则获得原生Git展示验收；组合仍失败则继续拆两原语组合。
+
+当前引擎时序：宿主进程9708启动于2026-12-23 16:52:18，小尺寸与HTML文字修复37c9bdc提交于16:57:15，因此新代码尚未加载。须用户本轮后重启内核，再从Git首页分别点小尺寸组合自检与无缩放提交图。
