@@ -232,3 +232,5 @@ Git 首页现在提供「原生参数自检」和「参数提交图」两个按�
 新增 canvas-probe-json / id probe-json-check（标题「探针字段JSON自检」），用probe字段传明文 `{"v":1,"commits":[]}` 并JSON.parse；新增 canvas-probe-graph / id probe-graph（标题「探针字段提交图」），用probe字段传真实Git快照JSON，最多2条且不超过512字符，原生Canvas直接绘制，不使用Base64解码器、live或观察器。原Base64源码保留但入口移除，新id避开熔断。须重启内核后从首页两个探针字段按钮进入，真机结果待确认。
 
 当前引擎时序核对：宿主进程2786启动于2026-12-23 15:12:16，probe字段修复8416289提交于15:31:35，因此当前进程尚未加载probe字段新动作。15:18截图只能验证已加载的Base64 JSON失败，不能代表probe字段方案。须用户本轮后重启内核，再从Git首页测试探针字段JSON自检与探针字段提交图。
+
+按dsh-go-support流程刷新appErrors/failure/evidence，failure为空；appErrors有4次Flutter ArgumentError且无调用栈，时间戳换算为15:05:35，与15:18 Base64 JSON失败相差约13分钟，不能直接关联。诊断没有给出Canvas错误堆栈，不能据此指认App参数或绘制根因，也没有额外证据支持导出完整诊断包。当前仍需要probe字段新入口的真机结果。
