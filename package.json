@@ -47,6 +47,7 @@
     "canvas-base64-graph",
     "canvas-probe-json",
     "canvas-probe-graph",
+    "canvas-text-probe",
     "cordis.patch.yml",
     "README.md",
     "README.en.md",
@@ -192,13 +193,13 @@
           "placement": ["features", "plugin"]
         },
         {
-          "id": "probe-json-check",
+          "id": "text-probe",
           "title": {
-            "zh": "探针字段JSON自检",
-            "en": "Probe-param JSON check"
+            "zh": "文本参数自检",
+            "en": "Text parameter check"
           },
           "icon": "puzzle",
-          "root": "canvas-probe-json",
+          "root": "canvas-text-probe",
           "entry": "index.html",
           "placement": ["features", "plugin"]
         }
