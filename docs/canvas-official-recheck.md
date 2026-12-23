@@ -222,3 +222,11 @@ Git 首页现在提供「原生参数自检」和「参数提交图」两个按�
 原明文JSON与单字段提交图源码保留，当前声明仅这两个Base64入口；新id避开旧熔断。真实Git的Unicode说明、Base64预算及官方App引导回放绘图均做离线测试。动作在宿主JS中，须用户重启内核后从Git首页Base64 JSON自检、Base64提交图按钮进入，不重装App。真机结果待确认。
 
 当前引擎时序核对：宿主进程27238启动于2026-12-23 14:58:37，Base64修复4eff495提交于15:07:24，因此当前进程尚未加载Base64新动作。须用户本轮后在插件详情页重启内核以重载，再测试首页Base64 JSON自检与Base64提交图；旧进程行为不能代表Base64方案失败。
+
+## Base64 JSON 也失败，回到成功的 probe 字段
+
+用户于2026-12-23 15:18提供「Base64 JSON自检」停止响应截图，证明Base64 ASCII单参数普通JSON也真机失败。多字段、json/p0和Base64路线均未成功，不能继续只归因于明文JSON转义或Git绘图。
+
+再次取得官方2.2.0与2.3.0的 native_taps.dart、native_effects.dart、native_model.dart 对比，无差异，未发现probe字段特殊处理；源码相同不代表当前App实际运行链正常。成功例子均为probe字段（短普通参数与300字符），因此保留该字段作真机对照，而非宣称已找到根因。
+
+新增 canvas-probe-json / id probe-json-check（标题「探针字段JSON自检」），用probe字段传明文 `{"v":1,"commits":[]}` 并JSON.parse；新增 canvas-probe-graph / id probe-graph（标题「探针字段提交图」），用probe字段传真实Git快照JSON，最多2条且不超过512字符，原生Canvas直接绘制，不使用Base64解码器、live或观察器。原Base64源码保留但入口移除，新id避开熔断。须重启内核后从首页两个探针字段按钮进入，真机结果待确认。

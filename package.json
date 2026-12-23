@@ -45,6 +45,8 @@
     "canvas-single-param-graph",
     "canvas-base64-json",
     "canvas-base64-graph",
+    "canvas-probe-json",
+    "canvas-probe-graph",
     "cordis.patch.yml",
     "README.md",
     "README.en.md",
@@ -179,24 +181,24 @@
       ],
       "canvases": [
         {
-          "id": "base64-graph",
+          "id": "probe-graph",
           "title": {
-            "zh": "Base64提交图",
-            "en": "Base64 commit graph"
+            "zh": "探针字段提交图",
+            "en": "Probe-param commit graph"
           },
           "icon": "chart",
-          "root": "canvas-base64-graph",
+          "root": "canvas-probe-graph",
           "entry": "index.html",
           "placement": ["features", "plugin"]
         },
         {
-          "id": "base64-json-check",
+          "id": "probe-json-check",
           "title": {
-            "zh": "Base64 JSON自检",
-            "en": "Base64 JSON check"
+            "zh": "探针字段JSON自检",
+            "en": "Probe-param JSON check"
           },
           "icon": "puzzle",
-          "root": "canvas-base64-json",
+          "root": "canvas-probe-json",
           "entry": "index.html",
           "placement": ["features", "plugin"]
         }
