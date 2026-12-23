@@ -24,7 +24,9 @@
 
 现在将 `canvas-smoke/` 改为官方最小写法：body 末尾的普通 `app.js`，JS 只调用 `window.dshCanvas.ready();`。画布内显示静态说明文字，不依赖 JS 改文案。`commit-graph` 的脚本也移到 body 末尾，使用普通外链脚本，ready 无高度参数；保留真实 Git 数据与 init/patch/invoke 适配。
 
-测试覆盖脚本顺序、ready 无参数、真实桥夹具和既有功能。**手机结果尚待确认，不宣称 App 一定故障，也不宣称细节修复已成功。**
+测试覆盖脚本顺序、ready 无参数、真实桥夹具和既有功能。另用实际已安装 CanvasRoute 在隔离上下文读取了新自检：清单正确列出 index.html 与 app.js，HTML 为 body 末尾普通外链，JS MIME 为 `text/javascript; charset=utf-8`，路径与资源提供层检查通过。该检查不修改运行中的宿主。
+
+**手机执行结果尚待确认，不宣称 App 一定故障，也不宣称细节修复已成功。**
 
 ## 下一步
 
