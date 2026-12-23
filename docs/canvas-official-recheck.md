@@ -82,6 +82,12 @@ App 的 NativePluginPanels / NativeCanvasEntryCard 会按所选 NativeCanvas 的
 
 该入口由清单与静态资源组成，真实 Git dataFn 已在当前引擎注册；本次页面和清单改变不修改宿主 JS，不要求重装 App。数据页是否真机收到数据仍待验收。
 
+## 无 sessionId 的默认数据源核对
+
+插件详情页的 NativeCanvasEntryCard 可不带 sessionId。只读调用当前 buildCanvasData({}, {locale:'zh-CN'}) 核对默认作用域：repoReady=true、repoName=dsh-go-git-panel、branch=experiment/commit-graph、shown=10、total=45、version=1、error 为空，JSON 大小约 2820 字节，低于 32 KiB 上限。该检查只读取本地 Git，没有 fetch、push 或更改仓库绑定。
+
+因此默认仓库绑定、宿主 Git 读取和数据大小目前正常；这不等于 App 已成功将数据送达页面。若原生数据自检显示 init 已到但无 Git 数据，应重点查订阅/送达；若条数和分支正确，再查绘图。数据自检的真机结果仍待确认。
+
 ## 下一步
 
 打开首页「画布自检」，先观察是否在 5 秒后停止响应或熔断。若此页能正常停留，再打开提交图。若仍失败，保留相同最小复现，进一步核对 App/WebView 的真实消息通道，不继续靠改提交图算法排除问题。
