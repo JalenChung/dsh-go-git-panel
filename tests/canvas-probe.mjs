@@ -12,6 +12,7 @@ assert(!jsonSource.includes('invoke(')); assert(!graphSource.includes('ResizeObs
 assert(graphSource.includes('JSON.parse(params.probe)'))
 assert(!graphSource.includes('setTransform'))
 assert(graphSource.includes('window.queueMicrotask(draw)'))
+assert(!graphSource.includes('ctx.fillText'))
 assert(graphSource.indexOf('host.onInit') < graphSource.indexOf('host.ready()'))
 const jsonEffect = createProbeJsonCheckEffect()
 assert.deepEqual(jsonEffect.params, { probe: '{"v":1,"commits":[]}' })
@@ -31,7 +32,9 @@ Object.defineProperty(Document.prototype, 'hidden', { get() { return false }, co
 const frames = [], elements = new Map(), arcs = [], texts = [], timers = []
 const ctx = { setTransform() {}, clearRect() {}, beginPath() {}, moveTo() {}, lineTo() {}, stroke() {}, bezierCurveTo() {}, arc(...a) { arcs.push(a) }, fill() {}, fillText(...a) { texts.push(a) } }
 for (const id of ['state', 'detail', 'graph']) elements.set(id, id === 'graph' ? { getContext: () => ctx } : {})
-const document = Object.assign(new Document(), { documentElement: {}, getElementById: id => elements.get(id) })
+const labelChildren = []
+elements.set('labels', { replaceChildren() { labelChildren.length = 0 }, appendChild(node) { labelChildren.push(node) } })
+const document = Object.assign(new Document(), { documentElement: {}, getElementById: id => elements.get(id), createElement: () => ({ textContent: '' }) })
 const window = new Window(); window.DshGoCanvas = { postMessage: raw => frames.push(JSON.parse(raw)) }; window.addEventListener = () => {}
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'git-panel-probe-')), repo = path.join(tmp, 'repo')
 const git = (...a) => execFileSync('git', a, { cwd: repo, stdio: 'pipe' })
@@ -53,7 +56,7 @@ try {
   assert.match(elements.get('state').textContent, /准备绘制/)
   while (timers.length) timers.shift()()
   assert.equal(frames.length, 1); assert.equal(frames[0].t, 'ready'); assert.equal(frames[0].height, undefined)
-  assert(arcs.length >= 2); assert(texts.length >= 4); assert(texts.some(t => t[0].includes('🚀')))
-  assert.match(elements.get('state').textContent, /真实 Git 参数：2 条提交，Canvas 已绘制/)
+  assert(arcs.length >= 2); assert.equal(texts.length, 0); assert(labelChildren.some(n => n.textContent.includes('🚀')))
+  assert.match(elements.get('state').textContent, /真实 Git 参数：2 条提交，Canvas 节点和连线已绘制/)
   console.log('PASS: known-working probe field carries plain JSON and real UTF-8 Git graph through official bootstrap')
 } finally { assert(path.resolve(tmp).startsWith(path.resolve(os.tmpdir()) + '/git-panel-probe-')); fs.rmSync(tmp, { recursive: true, force: true }) }

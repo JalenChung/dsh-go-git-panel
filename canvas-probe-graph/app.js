@@ -2,6 +2,7 @@
 var state = document.getElementById('state');
 var detail = document.getElementById('detail');
 var canvas = document.getElementById('graph');
+var labels = document.getElementById('labels');
 var host = window.dshCanvas;
 var latestParams = null;
 state.textContent = 'JS 已执行，等待 init.params。';
@@ -17,8 +18,7 @@ function draw() {
     if (rows.some(function (c) { return c.lane > 4; })) throw new Error('最小图只支持最多5条泳道');
     var ctx = canvas.getContext('2d');
     if (!ctx) throw new Error('Canvas 2D 上下文不可用');
-    ctx.clearRect(0, 0, 320, 180);
-    var ink = getComputedStyle(document.documentElement).getPropertyValue('--dsh-ink').trim() || '#202631';
+    ctx.clearRect(0, 0, 120, 120);
     var color = getComputedStyle(document.documentElement).getPropertyValue('--dsh-primary').trim() || '#3d6fd6';
     var surface = getComputedStyle(document.documentElement).getPropertyValue('--dsh-surface').trim() || '#f8fafe';
     var x = function (lane) { return 24 + (lane || 0) * 18; };
@@ -36,15 +36,14 @@ function draw() {
         ctx.stroke();
       });
     });
-    ctx.textBaseline = 'middle';
+    labels.replaceChildren();
     rows.forEach(function (commit, index) {
-      var px = x(commit.lane), py = 36 + index * 72, labelX = 110;
+      var px = x(commit.lane), py = 36 + index * 72;
       ctx.strokeStyle = color; ctx.fillStyle = color; ctx.beginPath(); ctx.arc(px, py, commit.head ? 6 : 4, 0, Math.PI * 2);
       if (commit.head) { ctx.fillStyle = surface; ctx.fill(); ctx.stroke(); } else ctx.fill();
-      ctx.fillStyle = ink; ctx.font = '600 12px sans-serif'; ctx.fillText(commit.id, labelX, py - 10);
-      ctx.font = '11px sans-serif'; ctx.fillText(commit.subject, labelX, py + 10, 200);
+      var label = document.createElement('div'); label.textContent = commit.id + ' ' + commit.subject; labels.appendChild(label);
     });
-    state.textContent = '真实 Git 参数：' + rows.length + ' 条提交，Canvas 已绘制。';
+    state.textContent = '真实 Git 参数：' + rows.length + ' 条提交，Canvas 节点和连线已绘制。';
     detail.textContent = String(data.repo || '') + ' / ' + String(data.branch || '') + ' · 不执行 Git 操作。';
   } catch (error) {
     state.textContent = '最小提交图失败：' + String(error && error.message);

@@ -186,13 +186,13 @@
       ],
       "canvases": [
         {
-          "id": "line-draw-check",
+          "id": "draw-primitives",
           "title": {
-            "zh": "Canvas直线自检",
-            "en": "Canvas line check"
+            "zh": "小尺寸组合自检",
+            "en": "Small combined primitive check"
           },
           "icon": "puzzle",
-          "root": "canvas-line-draw",
+          "root": "canvas-draw-primitives",
           "entry": "index.html",
           "placement": ["features", "plugin"]
         },
