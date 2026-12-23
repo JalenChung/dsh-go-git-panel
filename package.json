@@ -41,6 +41,8 @@
     "canvas-param-graph-lite",
     "canvas-param-size",
     "canvas-param-multi",
+    "canvas-param-json",
+    "canvas-single-param-graph",
     "cordis.patch.yml",
     "README.md",
     "README.en.md",
@@ -175,24 +177,24 @@
       ],
       "canvases": [
         {
-          "id": "param-graph-lite",
+          "id": "single-param-graph",
           "title": {
-            "zh": "最小提交图",
-            "en": "Minimal commit graph"
+            "zh": "单字段提交图",
+            "en": "Single-param commit graph"
           },
           "icon": "chart",
-          "root": "canvas-param-graph-lite",
+          "root": "canvas-single-param-graph",
           "entry": "index.html",
           "placement": ["features", "plugin"]
         },
         {
-          "id": "param-multi-check",
+          "id": "param-json-check",
           "title": {
-            "zh": "多字段参数自检",
-            "en": "Multi-parameter check"
+            "zh": "参数JSON自检",
+            "en": "Parameter JSON check"
           },
           "icon": "puzzle",
-          "root": "canvas-param-multi",
+          "root": "canvas-param-json",
           "entry": "index.html",
           "placement": ["features", "plugin"]
         }
