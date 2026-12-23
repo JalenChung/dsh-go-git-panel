@@ -103,7 +103,7 @@ dsh plugin --profile web add /sdcard/projects/dsh-go-git-panel
 - 共享存储中的私钥会导入 `~/.ssh`（权限 `0600`）；缺少 `.pub` 时只提示，不会替换现有私钥。
 - 没有可用密钥时生成无口令的 Ed25519 密钥 `~/.ssh/id_ed25519`，不覆盖已有文件。
 - 缺少 `ssh` / `ssh-keygen` 时提示安装 `openssh-client`，不会自动安装。
-- 面板只展示公钥与指纹，可复制公钥、打开平台密钥页及测试连接。
+- 公钥仅以单行显示简短类型及内容头尾，点按该行复制完整公钥；指纹单独显示，可打开平台密钥页及测试连接。
 - 使用 `StrictHostKeyChecking=accept-new`：首次记录主机指纹，后续指纹变化会拒绝连接，不关闭主机校验。
 - 已有 `GIT_SSH_COMMAND` 不会被改写。HTTPS 远端可经确认后改用 SSH 地址。
 

@@ -103,7 +103,7 @@ branch · ✱changed  ∧ahead  ∨behind  ！conflicts
 - Private keys in shared storage are imported into `~/.ssh` with `0600` permissions. A missing `.pub` is reported, not replaced.
 - If no usable key exists, generates a passphrase-less Ed25519 key at `~/.ssh/id_ed25519`, without overwriting existing files.
 - Missing `ssh` / `ssh-keygen` shows an `openssh-client` installation hint; the plugin never installs it automatically.
-- The panel shows only public keys and fingerprints, with copy, platform key-page and connection-test actions.
+- The public key is shown on one line with a compact type label and only the beginning/end of its content. Tap the line to copy the full public key; the fingerprint remains visible, and platform key pages and connection tests remain available.
 - Uses `StrictHostKeyChecking=accept-new`: records the first host fingerprint and refuses later changes. Host checking is never disabled.
 - Existing `GIT_SSH_COMMAND` is left untouched. HTTPS remotes can be switched to SSH after confirmation.
 
