@@ -48,6 +48,7 @@
     "canvas-probe-json",
     "canvas-probe-graph",
     "canvas-text-probe",
+    "canvas-draw-primitives",
     "cordis.patch.yml",
     "README.md",
     "README.en.md",
@@ -182,13 +183,13 @@
       ],
       "canvases": [
         {
-          "id": "probe-graph",
+          "id": "draw-primitives",
           "title": {
-            "zh": "探针字段提交图",
-            "en": "Probe-param commit graph"
+            "zh": "Canvas原语自检",
+            "en": "Canvas primitive check"
           },
-          "icon": "chart",
-          "root": "canvas-probe-graph",
+          "icon": "puzzle",
+          "root": "canvas-draw-primitives",
           "entry": "index.html",
           "placement": ["features", "plugin"]
         },
