@@ -192,3 +192,5 @@ Git 首页现在提供「原生参数自检」和「参数提交图」两个按�
 新增 canvas-param-multi / id param-multi-check，标题「多字段参数自检」。首页动作传 `{p0:'alpha',p1:'beta',p2:'gamma'}` 三个普通短字段，页面显示实际收到的字段数和值，无Git、Canvas或live。长参数源码及成功记录保留，当前只注册最小提交图与多字段自检两个当前声明的画布。新动作需重启内核后从首页多字段参数自检进入；该结果可区分多字段递送与Git内容/解码问题。真机结果待确认。
 
 另准备 `canvas-param-json/` 普通JSON文本参数自检，尚未声明为入口：接收 `{json:'{"v":1,"commits":[]}'}`，只检查带引号/冒号/花括号的字符串在init.params中能否送达和JSON.parse，无Git或Canvas。源码与成功/缺参/错误JSON测试已准备好，待多字段结果后再决定是否启用。
+
+官方 OpenEffect 源码再次核对：params 为 Map<String,Object?>，解码遍历所有字段，要求键为String、值为String/num/bool；panel/canvas分支允许最多8字段、JSON总大小不超过1KiB，并返回完整Map.unmodifiable。因此源码层面没有 p0/p1/p2 被丢弃的明显路径。普通多字段自检的真机结果仍待确认。
