@@ -7,6 +7,7 @@ import { canvasRepositoryData, CANVAS_LIMIT } from '../lib/canvas-data.js'
 import { apply, buildCanvasData, createGitCanvasDataHandler } from '../lib/index.js'
 import { ui } from '../lib/state.js'
 import { decodeParamSnapshot } from '../lib/param-graph.js'
+import { decodeBase64ParamSnapshot } from '../lib/base64-param-graph.js'
 
 const kit = path.join(process.env.DSH_HOME ?? path.join(os.homedir(), '.dsh'), 'skills/dsh-go-plugin/kit/lib')
 const { parseManifest } = await import(path.join(kit, 'bridge/manifest.js'))
@@ -72,19 +73,20 @@ try {
   assert.equal(ui(scope).diff.hash, hash)
   assert.equal(ui(other).diff, null)
   const home = await host.view('home', { scope })
-  const graphButtons = home.view.children.find(n => n.type === 'actions' && Array.isArray(n.items) && n.items.some(i => i.label === '参数JSON自检'))
-  assert.equal(graphButtons.items[0].action, 'canvas-param-json.check')
-  assert.equal(graphButtons.items[1].label, '单字段提交图')
-  assert.equal(graphButtons.items[1].action, 'canvas-single-param-graph.open')
-  const jsonParam = await host.invoke('home', { scope, action: 'canvas-param-json.check' })
-  assert.equal(jsonParam.effects[0].page, 'canvas:param-json-check')
-  assert.deepEqual(jsonParam.effects[0].params, { json: '{"v":1,"commits":[]}' })
-  const minimalGraph = await host.invoke('home', { scope, action: 'canvas-single-param-graph.open' })
-  assert.equal(minimalGraph.effects[0].page, 'canvas:single-param-graph')
+  const graphButtons = home.view.children.find(n => n.type === 'actions' && Array.isArray(n.items) && n.items.some(i => i.label === 'Base64 JSON自检'))
+  assert.equal(graphButtons.items[0].action, 'canvas-base64-json.check')
+  assert.equal(graphButtons.items[1].label, 'Base64提交图')
+  assert.equal(graphButtons.items[1].action, 'canvas-base64-graph.open')
+  const jsonParam = await host.invoke('home', { scope, action: 'canvas-base64-json.check' })
+  assert.equal(jsonParam.effects[0].page, 'canvas:base64-json-check')
+  assert.deepEqual(JSON.parse(Buffer.from(jsonParam.effects[0].params.json, 'base64').toString('utf8')), { v: 1, commits: [] })
+  const minimalGraph = await host.invoke('home', { scope, action: 'canvas-base64-graph.open' })
+  assert.equal(minimalGraph.effects[0].page, 'canvas:base64-graph')
   assert.equal(minimalGraph.effects[0].type, 'open')
   assert.deepEqual(Object.keys(minimalGraph.effects[0].params), ['p0'])
+  assert.match(minimalGraph.effects[0].params.p0, /^[A-Za-z0-9+/=]+$/)
   assert(Buffer.byteLength(minimalGraph.effects[0].params.p0) <= 512)
-  assert.equal(decodeParamSnapshot(minimalGraph.effects[0].params).commits.length, 2)
+  assert.equal(decodeBase64ParamSnapshot(minimalGraph.effects[0].params).commits.length, 2)
   const ask = await host.invoke('home', { scope, action: 'html-graph.ask' })
   assert(ask.effects.find(e => e.type === 'insert').text.includes(repo))
   assert(ask.effects.find(e => e.type === 'insert').text.includes('scripts/export-commit-graph.mjs'))
@@ -106,8 +108,8 @@ try {
     const row = host.contributions({ features })
     assert.equal(row.contributes.canvases[0].ready, features.includes('canvas'))
     assert.equal(row.contributes.canvases[1].ready, features.includes('canvas'))
-    assert.equal(row.contributes.canvases[1].id, 'param-json-check')
-    assert.equal(row.contributes.canvases[0].id, 'single-param-graph')
+    assert.equal(row.contributes.canvases[1].id, 'base64-json-check')
+    assert.equal(row.contributes.canvases[0].id, 'base64-graph')
   }
   console.log('PASS: real Git merge graph, branch scope, pagination, bounded JSON and legacy fallback')
 } finally {
