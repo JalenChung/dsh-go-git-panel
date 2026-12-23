@@ -20,7 +20,7 @@ small{color:var(--dsh-text-3);font-size:12px;overflow-wrap:anywhere}
 #commits{list-style:none;margin:0;padding:0;position:relative}
 .commit{height:96px;display:grid;align-items:stretch;border-bottom:1px solid var(--dsh-border)}
 .commit:last-child{border-bottom:0}
-.commit>.info{min-width:0;overflow:hidden;text-align:left;padding:9px 8px;border:0;border-radius:0;background:transparent;color:var(--dsh-text);font:inherit;line-height:1.4}
+.commit>.info{grid-column:2;min-width:0;overflow:hidden;text-align:left;padding:9px 8px;border:0;border-radius:0;background:transparent;color:var(--dsh-text);font:inherit;line-height:1.4}
 .commit.selected>.info{background:var(--dsh-bg)}
 .subject{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere;font-weight:600}
 .meta{display:block;font-size:11px;color:var(--dsh-text-3);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top:3px}
@@ -76,14 +76,14 @@ function render(){
  var list=document.createDocumentFragment();
  rows.forEach(function(c){
   var li=node('li','commit');li.style.gridTemplateColumns=laneWidth+'px minmax(0,1fr)';li.dataset.hash=c.hash;
-  var info=node('button','info');info.type='button';info.setAttribute('aria-label','查看提交 '+c.short+'：'+c.subject);
+  var info=node('button','info');info.type='button';info.style.gridColumn='2';info.setAttribute('aria-label','查看提交 '+c.short+'：'+c.subject);
   info.appendChild(node('span','subject',c.subject));
   info.appendChild(node('span','meta',c.short+' · '+c.author+' · '+c.date));
   if(c.refs)info.appendChild(node('span','refs',c.refs));
   info.onclick=function(){detail(c)};li.appendChild(info);list.appendChild(li);
  });
  $('commits').replaceChildren(list);$('empty').hidden=rows.length>0;
- $('board').style.height=rows.length*ROW+'px';$('board').style.width=Math.max(1,laneWidth+190)+'px';
+  $('board').style.height=rows.length*ROW+'px';$('board').style.width='max(100%, '+(laneWidth+200)+'px)';
  $('more').hidden=shown>=d.commits.length;
  $('more').textContent='加载更多（本快照）';
  $('status').textContent=d.hasMore?'快照止于最近 '+d.commits.length+' 条；更早历史需重新生成。':'已到当前范围的历史末端。';
