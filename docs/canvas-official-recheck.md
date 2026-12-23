@@ -164,3 +164,9 @@ Git 首页现在提供「原生参数自检」和「参数提交图」两个按�
 ## Inspector 验证边界
 
 使用本机 Inspector 技能发现 http://127.0.0.1:9230 的 DevTools 目标只有 `DeepSeek Harness Host`（dsh://host），没有原生画布 WebView，不能直接取得画布脚本异常或执行状态。最近捕获13/12保存到 Git 私有目录（不提交原始profile）：13的701.5ms采样窗口主要在plugin-manager readBundles/listing的约635.8ms inclusive时间；12的2515.6ms窗口大部分idle，native routes WS onMessage含spawn约291.5ms inclusive时间。它们是Host V8采样，不是浏览器绘制trace，也不对应此前11:57用户画布停止响应操作，不能用来指认画布故障根因。没有开启新录制、暂停或向页面注入代码。
+
+## 最小真实 Git 提交图入口
+
+在圆形2D绘图真机成功后，新增并启用 `canvas-param-graph-lite/`、id `param-graph-lite`，标题「最小提交图」。首页该动作用真实仓库构造最多2条提交的 init.params，直接显示短哈希、说明、节点和可见父提交连线；固定320×180、2倍位图，无滚动布局、ResizeObserver、MutationObserver、live订阅或Git写入。真实父提交不在本批时不伪造连线，最多支持5泳道，超限显示明确错误。
+
+该入口替代已真机成功的圆形绘图自检声明；圆形自检源码与记录保留，Git参数自检入口仍保留。新id避开旧画布熔断表。动作在宿主JS中，需用户重启内核后从Git首页「最小提交图」按钮进入；插件详情直接打开没有真实Git参数。当前仅实现小批真实提交的最小展示，不宣称完整历史或点击差异已完成，真机结果待确认。

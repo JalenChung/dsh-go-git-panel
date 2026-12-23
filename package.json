@@ -38,6 +38,7 @@
     "canvas-param-graph",
     "canvas-param-data",
     "canvas-draw",
+    "canvas-param-graph-lite",
     "cordis.patch.yml",
     "README.md",
     "README.en.md",
@@ -172,13 +173,13 @@
       ],
       "canvases": [
         {
-          "id": "draw-check",
+          "id": "param-graph-lite",
           "title": {
-            "zh": "Canvas 绘制自检",
-            "en": "Canvas draw check"
+            "zh": "最小提交图",
+            "en": "Minimal commit graph"
           },
-          "icon": "puzzle",
-          "root": "canvas-draw",
+          "icon": "chart",
+          "root": "canvas-param-graph-lite",
           "entry": "index.html",
           "placement": ["features", "plugin"]
         },
