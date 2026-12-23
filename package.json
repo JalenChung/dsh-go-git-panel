@@ -49,6 +49,9 @@
     "canvas-probe-graph",
     "canvas-text-probe",
     "canvas-draw-primitives",
+    "canvas-size-draw",
+    "canvas-text-draw",
+    "canvas-line-draw",
     "cordis.patch.yml",
     "README.md",
     "README.en.md",
@@ -183,24 +186,24 @@
       ],
       "canvases": [
         {
-          "id": "draw-primitives",
+          "id": "size-draw-check",
           "title": {
-            "zh": "无缩放原语自检",
-            "en": "Unscaled primitive check"
+            "zh": "Canvas尺寸自检",
+            "en": "Canvas size check"
           },
           "icon": "puzzle",
-          "root": "canvas-draw-primitives",
+          "root": "canvas-size-draw",
           "entry": "index.html",
           "placement": ["features", "plugin"]
         },
         {
-          "id": "probe-graph",
+          "id": "text-draw-check",
           "title": {
-            "zh": "无缩放提交图",
-            "en": "Unscaled commit graph"
+            "zh": "Canvas文字自检",
+            "en": "Canvas text check"
           },
-          "icon": "chart",
-          "root": "canvas-probe-graph",
+          "icon": "puzzle",
+          "root": "canvas-text-draw",
           "entry": "index.html",
           "placement": ["features", "plugin"]
         }

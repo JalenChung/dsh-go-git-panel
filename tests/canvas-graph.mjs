@@ -7,7 +7,6 @@ import { canvasRepositoryData, CANVAS_LIMIT } from '../lib/canvas-data.js'
 import { apply, buildCanvasData, createGitCanvasDataHandler } from '../lib/index.js'
 import { ui } from '../lib/state.js'
 import { decodeParamSnapshot } from '../lib/param-graph.js'
-import { decodeProbeParamSnapshot } from '../lib/probe-param-graph.js'
 
 const kit = path.join(process.env.DSH_HOME ?? path.join(os.homedir(), '.dsh'), 'skills/dsh-go-plugin/kit/lib')
 const { parseManifest } = await import(path.join(kit, 'bridge/manifest.js'))
@@ -73,14 +72,12 @@ try {
   assert.equal(ui(scope).diff.hash, hash)
   assert.equal(ui(other).diff, null)
   const home = await host.view('home', { scope })
-  const graphButtons = home.view.children.find(n => n.type === 'actions' && Array.isArray(n.items) && n.items.some(i => i.label === '无缩放原语自检'))
-  assert.deepEqual(graphButtons.items.map(i => i.action), ['canvas-draw-primitives.check', 'canvas-probe-graph.open'])
-  const primitiveEffect = await host.invoke('home', { scope, action: 'canvas-draw-primitives.check' })
-  assert.deepEqual(primitiveEffect.effects, [{ type: 'open', page: 'canvas:draw-primitives' }])
-  const graphEffect = await host.invoke('home', { scope, action: 'canvas-probe-graph.open' })
-  assert.equal(graphEffect.effects[0].page, 'canvas:probe-graph')
-  assert.deepEqual(Object.keys(graphEffect.effects[0].params), ['probe'])
-  assert.equal(decodeProbeParamSnapshot(graphEffect.effects[0].params).commits.length, 2)
+  const graphButtons = home.view.children.find(n => n.type === 'actions' && Array.isArray(n.items) && n.items.some(i => i.label === 'Canvas尺寸自检'))
+  assert.deepEqual(graphButtons.items.map(i => i.action), ['canvas-size-draw.check', 'canvas-text-draw.check'])
+  const sizeEffect = await host.invoke('home', { scope, action: 'canvas-size-draw.check' })
+  assert.deepEqual(sizeEffect.effects, [{ type: 'open', page: 'canvas:size-draw-check' }])
+  const textEffect = await host.invoke('home', { scope, action: 'canvas-text-draw.check' })
+  assert.deepEqual(textEffect.effects, [{ type: 'open', page: 'canvas:text-draw-check' }])
   const ask = await host.invoke('home', { scope, action: 'html-graph.ask' })
   assert(ask.effects.find(e => e.type === 'insert').text.includes(repo))
   assert(ask.effects.find(e => e.type === 'insert').text.includes('scripts/export-commit-graph.mjs'))
@@ -102,8 +99,8 @@ try {
     const row = host.contributions({ features })
     assert.equal(row.contributes.canvases[0].ready, features.includes('canvas'))
     assert.equal(row.contributes.canvases[1].ready, features.includes('canvas'))
-    assert.equal(row.contributes.canvases[1].id, 'probe-graph')
-    assert.equal(row.contributes.canvases[0].id, 'draw-primitives')
+    assert.equal(row.contributes.canvases[1].id, 'text-draw-check')
+    assert.equal(row.contributes.canvases[0].id, 'size-draw-check')
     if (features.includes('canvas')) assert(!row.issues.some(i => i.code === 'undeclared'))
   }
   console.log('PASS: real Git merge graph, branch scope, pagination, bounded JSON and legacy fallback')
