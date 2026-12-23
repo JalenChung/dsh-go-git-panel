@@ -206,3 +206,5 @@ Git 首页现在提供「原生参数自检」和「参数提交图」两个按�
 新增 `canvas-single-param-graph/`、id `single-param-graph`，标题「单字段提交图」。首页动作用 createSingleParamGraphEffect 读取真实Git，最多2条提交，将JSON整体放入单个p0字符串（字符与字节均不超过512），原样保留短哈希、父提交、泳道和HEAD，过长说明取真实前缀；若单字段仍超限则减少批内条目，不伪造数据。页面复用已测试的最小Canvas绘制方式，通过官方引导回放单字段JSON再绘图，无live、观察器、滚动布局或Git写入。
 
 首页提供「参数JSON自检」与「单字段提交图」两个按钮。原多字段最小提交图和Git参数自检源码保留但入口移除；新id避开旧熔断。需要用户重启内核后从首页带参按钮进入，插件详情直接打开没有参数。真机结果待确认：JSON自检用于区分单字段JSON转义/解析问题，单字段提交图用于验收原生Git展示。
+
+当前项目真实单字段效果经实际官方normalize核对：仅p0一个字段，参数JSON共439字节，仓库dsh-go-git-panel，分支experiment/commit-graph，2条/共71条提交；返回canvas:single-param-graph，参数完整保留，issues为空且无违规。此项证明当前项目单字段效果契约通过，不替代真机执行。
