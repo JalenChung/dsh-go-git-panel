@@ -4,7 +4,7 @@ import os from 'node:os'
 import path from 'node:path'
 import { execFileSync } from 'node:child_process'
 import { canvasRepositoryData, CANVAS_LIMIT } from '../lib/canvas-data.js'
-import { apply, buildCanvasData } from '../lib/index.js'
+import { apply, buildCanvasData, createGitCanvasDataHandler } from '../lib/index.js'
 import { ui } from '../lib/state.js'
 
 const kit = path.join(process.env.DSH_HOME ?? path.join(os.homedir(), '.dsh'), 'skills/dsh-go-plugin/kit/lib')
@@ -19,6 +19,7 @@ const commit = (message, file = 'main.txt') => {
   git('add', file)
   git('commit', '-m', message)
 }
+let cancelGitFeed = () => {}
 try {
   fs.mkdirSync(repo)
   git('init', '-b', 'main')
@@ -53,12 +54,17 @@ try {
   const host = createTestHost({ dir: root, caps: { app: '2.2.0', features: ['hooks', 'canvas'] } })
   apply(host.ctx)
   const feed = host.subscribe('commit-graph', scope)
-  assert.equal(feed.data.shown, 2)
+  assert.equal(feed.data.transportTest, true)
+  let gitFeedData
+  cancelGitFeed = createGitCanvasDataHandler()(scope, data => { gitFeedData = data }, { locale: 'zh-CN' })
+  assert.equal(gitFeedData.shown, 2)
   assert.equal((await host.invoke('commit-graph', { surface: 'canvas', scope, action: 'graph.more' })).issues.length, 0)
   assert.equal(ui(scope).canvasShown, 12)
+  assert.equal(gitFeedData.shown, 4)
   assert.equal(buildCanvasData(scope).shown, 4)
   await host.invoke('commit-graph', { surface: 'canvas', scope, action: 'graph.scope' })
   assert.equal(ui(scope).canvasScope, 'branch')
+  assert.equal(gitFeedData.scope, 'branch')
   const hash = buildCanvasData(scope).commits[0].short
   const opened = await host.invoke('commit-graph', { surface: 'canvas', scope, action: 'canvas.commit.open', value: { hash } })
   assert.deepEqual(opened.effects, [{ type: 'open', page: 'panel:diff' }])
@@ -69,7 +75,7 @@ try {
   const home = await host.view('home', { scope })
   const graphButtons = home.view.children.find(n => n.type === 'actions' && Array.isArray(n.items) && n.items.some(i => i.label === '画布自检'))
   assert.equal(graphButtons.items[0].action.args.to, 'canvas-smoke')
-  assert.equal(graphButtons.items[1].label, '原生数据自检')
+  assert.equal(graphButtons.items[1].label, '原生通道自检')
   assert.equal(graphButtons.items[1].action.args.to, 'commit-graph')
   assert.equal(graphButtons.items[2].action, 'html-graph.ask')
   const nativeGraph = await host.invoke('home', { scope, action: 'nav.open', value: { to: 'commit-graph' } })
@@ -80,6 +86,8 @@ try {
   const command = await host.invoke('graph-cmd', { scope, locale: 'zh-CN' })
   assert(command.effects.find(e => e.type === 'insert').text.includes('dsh-app'))
   host.dispose()
+  cancelGitFeed()
+  cancelGitFeed = () => {}
 
   for (let i = 0; i < 122; i++) commit(`历史 ${i}`)
   const maximum = canvasRepositoryData(repo, { shown: 100000 })
@@ -98,6 +106,7 @@ try {
   }
   console.log('PASS: real Git merge graph, branch scope, pagination, bounded JSON and legacy fallback')
 } finally {
+  cancelGitFeed()
   const target = path.resolve(tmp)
   assert(target.startsWith(path.resolve(os.tmpdir()) + '/git-panel-canvas-'))
   fs.rmSync(target, { recursive: true, force: true })

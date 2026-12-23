@@ -29,6 +29,7 @@ const actual = { version: 1, commits: snapshot.scopes.all.commits, repoName: sna
 const received = run(actual)
 assert.match(received.state.textContent, new RegExp(`收到 Git 数据：${actual.commits.length} 条提交`))
 assert(received.detail.textContent.includes(snapshot.branch))
-assert.match(run(null).state.textContent, /没有收到 Git 数据/)
+assert.match(run(null).state.textContent, /没有收到数据/)
+assert.match(run({ version: 1, transportTest: true, commits: [] }).state.textContent, /live 数据通道正常/)
 assert.match(run({ version: 99, commits: [] }).state.textContent, /格式不正确/)
 console.log('PASS: native data diagnostic receives real Git data and distinguishes missing/invalid data without Canvas')

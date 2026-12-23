@@ -7,7 +7,12 @@ try {
   host.onInit(function (message) {
     var data = message && message.data;
     if (!data) {
-      state.textContent = '已收到 init，但没有收到 Git 数据。';
+      state.textContent = '已收到 init，但没有收到数据。';
+      return;
+    }
+    if (data.transportTest === true) {
+      state.textContent = '收到小数据载荷，live 数据通道正常。';
+      detail.textContent = '此载荷仅测试传输，不是 Git 历史。';
       return;
     }
     if (data.version !== 1 || !Array.isArray(data.commits)) {

@@ -170,8 +170,8 @@
         {
           "id": "commit-graph",
           "title": {
-            "zh": "原生数据自检",
-            "en": "Native data check"
+            "zh": "原生通道自检",
+            "en": "Native channel check"
           },
           "icon": "chart",
           "root": "canvas-data",

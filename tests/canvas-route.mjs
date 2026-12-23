@@ -42,7 +42,7 @@ try {
   const row = core.contributions({ versions: [1], app: '2.2.0', locale: 'zh-CN', features: ['canvas', 'hooks'], key: 'isolated-test' }).plugins.find(p => p.pkg === 'dsh-go-git-panel')
   assert.equal(row.contributes.canvases.find(c => c.id === 'canvas-smoke').live, false)
   assert.equal(row.contributes.canvases.find(c => c.id === 'commit-graph').live, true)
-  assert.equal(row.contributes.canvases.find(c => c.id === 'commit-graph').title, '原生数据自检')
+  assert.equal(row.contributes.canvases.find(c => c.id === 'commit-graph').title, '原生通道自检')
   const dataHtml = await get('commit-graph', 'index.html')
   assert.equal(dataHtml.status, 200)
   assert(!dataHtml.body.toString().includes('<canvas'))

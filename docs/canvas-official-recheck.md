@@ -88,6 +88,14 @@ App 的 NativePluginPanels / NativeCanvasEntryCard 会按所选 NativeCanvas 的
 
 因此默认仓库绑定、宿主 Git 读取和数据大小目前正常；这不等于 App 已成功将数据送达页面。若原生数据自检显示 init 已到但无 Git 数据，应重点查订阅/送达；若条数和分支正确，再查绘图。数据自检的真机结果仍待确认。
 
+## 真实 Git 数据自检仍失败，隔离 live 通道
+
+用户于 2026-12-23 11:21 发来「原生数据自检」停止响应截图。该页没有 Canvas，使用与已成功 init 自检相同的 body 普通脚本与无参数 ready；关键差异是启用了 live 数据订阅和 data 回调。默认宿主 Git 数据源此前已确认正常，因此需进一步隔离 live 通道本身。
+
+现将入口标题改为「原生通道自检」，dataFn 只 emit `{version:1, transportTest:true, commits:[], repoName:'传输测试', branch:'test', error:''}`，不读取 Git、不创建轮询。页面明确注明测试载荷不是 Git 历史，没有 Canvas。真实 Git 订阅函数保留为 createGitCanvasDataHandler()，仍可独立测试，原绘图代码保留。
+
+若小载荷正常，再查真实 Git 数据的读取/字段；若小载荷仍停止响应，重点查 App 的 live 数据订阅/送达路径，而不是 Git 绘图。真机结果待确认。
+
 ## 下一步
 
 打开首页「画布自检」，先观察是否在 5 秒后停止响应或熔断。若此页能正常停留，再打开提交图。若仍失败，保留相同最小复现，进一步核对 App/WebView 的真实消息通道，不继续靠改提交图算法排除问题。
