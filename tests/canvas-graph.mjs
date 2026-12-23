@@ -6,6 +6,7 @@ import { execFileSync } from 'node:child_process'
 import { canvasRepositoryData, CANVAS_LIMIT } from '../lib/canvas-data.js'
 import { apply, buildCanvasData, createGitCanvasDataHandler } from '../lib/index.js'
 import { ui } from '../lib/state.js'
+import { decodeParamSnapshot } from '../lib/param-graph.js'
 
 const kit = path.join(process.env.DSH_HOME ?? path.join(os.homedir(), '.dsh'), 'skills/dsh-go-plugin/kit/lib')
 const { parseManifest } = await import(path.join(kit, 'bridge/manifest.js'))
@@ -70,16 +71,18 @@ try {
   assert.deepEqual(opened.effects, [{ type: 'open', page: 'panel:diff' }])
   assert.equal(ui(scope).diff.hash, hash)
   assert.equal(ui(other).diff, null)
-  const smoke = await host.invoke('home', { scope, action: 'nav.open', value: { to: 'canvas-smoke' } })
-  assert.deepEqual(smoke.effects, [{ type: 'open', page: 'canvas:canvas-smoke' }], JSON.stringify(smoke.issues))
   const home = await host.view('home', { scope })
-  const graphButtons = home.view.children.find(n => n.type === 'actions' && Array.isArray(n.items) && n.items.some(i => i.label === '画布自检'))
-  assert.equal(graphButtons.items[0].action.args.to, 'canvas-smoke')
-  assert.equal(graphButtons.items[1].label, '原生参数自检')
-  assert.equal(graphButtons.items[1].action, 'canvas-param.check')
-  assert.equal(graphButtons.items[2].action, 'html-graph.ask')
+  const graphButtons = home.view.children.find(n => n.type === 'actions' && Array.isArray(n.items) && n.items.some(i => i.label === '原生参数自检'))
+  assert.equal(graphButtons.items[0].action, 'canvas-param.check')
+  assert.equal(graphButtons.items[1].label, '参数提交图')
+  assert.equal(graphButtons.items[1].action, 'canvas-param-graph.open')
   const nativeParam = await host.invoke('home', { scope, action: 'canvas-param.check' })
   assert.deepEqual(nativeParam.effects, [{ type: 'open', page: 'canvas:param-check', params: { probe: '参数通道正常' } }], JSON.stringify(nativeParam.issues))
+  const nativeGraph = await host.invoke('home', { scope, action: 'canvas-param-graph.open' })
+  assert.equal(nativeGraph.effects[0].page, 'canvas:param-graph')
+  assert.equal(nativeGraph.effects[0].type, 'open')
+  assert(Buffer.byteLength(JSON.stringify(nativeGraph.effects[0].params)) <= 1024)
+  assert(decodeParamSnapshot(nativeGraph.effects[0].params).commits.length >= 1)
   const ask = await host.invoke('home', { scope, action: 'html-graph.ask' })
   assert(ask.effects.find(e => e.type === 'insert').text.includes(repo))
   assert(ask.effects.find(e => e.type === 'insert').text.includes('scripts/export-commit-graph.mjs'))
@@ -100,8 +103,8 @@ try {
   for (const features of [['canvas'], []]) {
     const row = host.contributions({ features })
     assert.equal(row.contributes.canvases[0].ready, features.includes('canvas'))
-    assert(row.contributes.canvases[1].ready)
-    assert.equal(row.contributes.canvases[1].id, 'canvas-smoke')
+    assert.equal(row.contributes.canvases[1].ready, features.includes('canvas'))
+    assert.equal(row.contributes.canvases[1].id, 'param-graph')
     assert.equal(row.contributes.canvases[0].id, 'param-check')
   }
   console.log('PASS: real Git merge graph, branch scope, pagination, bounded JSON and legacy fallback')
