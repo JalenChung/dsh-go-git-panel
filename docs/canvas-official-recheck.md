@@ -316,3 +316,5 @@ Git 首页现在提供「原生参数自检」和「参数提交图」两个按�
 新增「Canvas尺寸自检」canvas-size-draw / id size-draw-check：320×180，只画一个圆，不含文字、直线、setTransform或Git参数。新增「Canvas文字自检」canvas-text-draw / id text-draw-check：120×120，只调用fillText，不含圆、直线、setTransform或Git参数。两项采用body普通脚本、ready后绘图，严格各自只改变一个因素。
 
 另准备canvas-line-draw直线自检，120×120，只画直线，源码和测试保留但尚未声明入口。当前声明/注册为size-draw-check与text-draw-check，无缩放原语/提交图源码保留但暂不占入口。须重启内核后从首页分别测试尺寸与文字：尺寸失败指向320×180配置；文字失败指向fillText；两者正常则继续检查直线及其他组合。原生真实Git图仍未完成验收。
+
+当前引擎时序：宿主进程28983启动于2026-12-23 16:38:34，尺寸/文字自检修复862b87a提交于16:42:48，因此新动作尚未加载。须用户本轮后重启内核，再从Git首页分别测试Canvas尺寸自检与Canvas文字自检。
