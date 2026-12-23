@@ -132,8 +132,8 @@ Credentials are stored through `git credential-store` in `~/.dsh/dsh-go/git-pane
 
 - The supported **DSH engine range** is declared in `package.json`: DSH `0.2.x` and the declared `0.3.x` range.
 - Existing project notes record testing with **App v2.0.0**. Other App versions need their own control/event compatibility checks; opening a panel does not verify every feature. Unsupported newer controls may fall back to plain text.
-- **Bitmap compatibility**: the Home commit graph now uses native text symbols directly. The retained legacy bitmap renderer still depends on Android font paths and may fail on remote hosts, emulators or Windows.
-- **Narrow side panel**: commit nodes and lanes are drawn directly before each commit subject instead of using separate image/text columns. The graph and subject stay in the same list entry in a narrow side panel or with larger system text.
+- Commit-graph text is rasterized into PNGs and depends on **Android font paths**. Rendering may fail on remote hosts, emulators or Windows.
+- Two-column layouts require at least `136dp × font scale` per column and stack when too narrow. Large system font sizes can misalign graph and text.
 - Diff rendering has bounded output; large files and commits show truncation notices.
 
 ## Development and checks
