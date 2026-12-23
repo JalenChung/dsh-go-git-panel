@@ -356,3 +356,5 @@ Git 首页现在提供「原生参数自检」和「参数提交图」两个按�
 最可疑差异为提交说明的DOM节点操作replaceChildren/createElement。现移除这些调用，改为收集真实提交的短哈希与说明，通过现有detail元素的textContent显示，并附仓库/分支。提交图仍为120×120 Canvas画节点与连线，保留queueMicrotask调度与probe字段真实Git数据，不使用fillText或setTransform。
 
 恢复首页「无缩放提交图」入口，当前声明/注册为circle-line-check与probe-graph，圆线组合对照保留，圆字组合源码保留但暂不占入口。须重启内核后从首页点无缩放提交图；此修改移除未真机验证的DOM节点操作，结果待确认。
+
+当前引擎时序：宿主进程21090启动于2026-12-23 17:05:14，textContent提交图修复6f43822提交于17:09:42，因此新代码尚未加载。须用户本轮后重启内核，再从Git首页点无缩放提交图。
