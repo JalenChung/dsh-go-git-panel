@@ -38,6 +38,22 @@ App 2.2.0 的 pubspec.lock 锁定 hosted 的 `webview_flutter_android 4.14.1`，
 
 公开 Android WebView 文档页面本次网络读取超时，未据此宣称已查阅其全文。另有公开实现报告在 `sandbox="allow-scripts"`、origin 为 null 的帧上实际调用了 JavascriptInterface，因此不能笼统断言这种沙箱必然不能调用原生接口；这不证明当前 App 的主帧实际可用。
 
+## 真机验收：官方最小自检成功
+
+用户于 2026-12-23 10:32 发来截图：标题「官方最小自检」，页面正常显示静态说明，没有停止响应或熔断。原生加载阶段在 ready 前会隐藏页面，因此这次正常显示支持 ready 已送达、App 基本画布链路可用。
+
+这否定了“本机 App 原生画布普遍不可用”的归因。之前我们的页面写法与官方最小测试有差异，但本次同时改变了脚本位置/类型、ready 参数等细节，不能唯一指认某一个差异为根因。公开 issue #4228 只能作为类似症状的记录，不能证明我们的实现遇到了同一个底层问题，更不应据此要求重装 App。
+
+提交图已改为 body 普通外链脚本和无参数 ready；首页恢复「打开画布实验版」按钮。下一步验证真实 Git 数据是否到达、图是否绘制及点击是否正常；不把最小自检成功等同于提交图验收完成。
+
+## 找到并修复明确的入口错误
+
+恢复原生提交图入口的回归测试发现：`nav.open` 对 `commit-graph` 返回了 `panel:commit-graph`，而该 ID 是画布，不是 panel。原因是之前按 `to.startsWith('canvas-')` 判断目标类型，只兼容了 `canvas-smoke`，漏掉了 `commit-graph`。宿主检查返回：`open.page names a panel this plugin does not declare: commit-graph`。
+
+现已改为明确按画布 ID 集合映射：`commit-graph` 和 `canvas-smoke` 都返回 `canvas:<id>`，其他入口仍返回 `panel:<id>`。测试要求首页原生提交图打开效果严格等于 `{type:'open', page:'canvas:commit-graph'}`。
+
+这个错误可以解释首页提交图按钮跳转不正确，但不能单独解释过去从插件独立画布入口出现的停止响应截图；旧页面写法差异也已按官方最小测试纠正。不能将全部症状无依据地归给一个原因。
+
 ## 下一步
 
 打开首页「画布自检」，先观察是否在 5 秒后停止响应或熔断。若此页能正常停留，再打开提交图。若仍失败，保留相同最小复现，进一步核对 App/WebView 的真实消息通道，不继续靠改提交图算法排除问题。
