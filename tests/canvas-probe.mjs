@@ -11,10 +11,11 @@ const graphSource = fs.readFileSync(new URL('canvas-probe-graph/app.js', root), 
 assert(!jsonSource.includes('invoke(')); assert(!graphSource.includes('ResizeObserver'))
 assert(graphSource.includes('JSON.parse(params.probe)'))
 assert(!graphSource.includes('setTransform'))
-assert(graphSource.includes('window.queueMicrotask(draw)'))
+assert(graphSource.includes("addEventListener('click', draw)"))
 assert(!graphSource.includes('ctx.fillText'))
 assert(!graphSource.includes('replaceChildren')); assert(!graphSource.includes('createElement'))
 assert(!graphSource.includes('lineCap')); assert(!graphSource.includes('getComputedStyle'))
+assert(!graphSource.includes('queueMicrotask')); assert(!graphSource.includes('setTimeout'))
 assert(graphSource.indexOf('host.onInit') < graphSource.indexOf('host.ready()'))
 const jsonEffect = createProbeJsonCheckEffect()
 assert.deepEqual(jsonEffect.params, { probe: '{"v":1,"commits":[]}' })
@@ -33,7 +34,9 @@ class Document {}
 Object.defineProperty(Document.prototype, 'hidden', { get() { return false }, configurable: true })
 const frames = [], elements = new Map(), arcs = [], lines = [], texts = [], timers = []
 const ctx = { setTransform() {}, clearRect() {}, beginPath() {}, moveTo() {}, lineTo() { lines.push('line') }, stroke() {}, bezierCurveTo() {}, arc(...a) { arcs.push(a) }, fill() {}, fillText(...a) { texts.push(a) } }
+let clickDraw
 for (const id of ['state', 'detail', 'graph']) elements.set(id, id === 'graph' ? { getContext: () => ctx } : {})
+elements.set('draw', { disabled: true, addEventListener(type, fn) { if (type === 'click') clickDraw = fn } })
 const document = Object.assign(new Document(), { documentElement: {}, getElementById: id => elements.get(id) })
 const window = new Window(); window.DshGoCanvas = { postMessage: raw => frames.push(JSON.parse(raw)) }; window.addEventListener = () => {}
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'git-panel-probe-')), repo = path.join(tmp, 'repo')
@@ -48,13 +51,11 @@ try {
   assert(snapshot.commits.some(c => c.subject.includes('🚀'))); assert.equal(snapshot.commits.length, 2)
   const boot = fs.readFileSync(new URL('./fixtures/canvas-boot.js', import.meta.url), 'utf8')
   new Function('window', 'document', 'Window', 'Document', boot)(window, document, Window, Document)
-  window.queueMicrotask = fn => { timers.push(fn); return timers.length }
-  window.setTimeout = () => { throw new Error('microtask should be preferred') }
   window.__dshGoCanvas._deliver({ t: 'init', p: { v: 1, locale: 'zh-CN', params: effect.params } })
   new Function('window', 'document', 'getComputedStyle', graphSource)(window, document, () => ({ getPropertyValue: () => '#3d6fd6' }))
-  assert.equal(arcs.length, 0)
-  assert.match(elements.get('state').textContent, /准备绘制/)
-  while (timers.length) timers.shift()()
+  assert.equal(arcs.length, 0); assert.equal(elements.get('draw').disabled, false)
+  assert.match(elements.get('state').textContent, /请点击绘制提交图/)
+  clickDraw()
   assert.equal(frames.length, 1); assert.equal(frames[0].t, 'ready'); assert.equal(frames[0].height, undefined)
   assert(arcs.length >= 2); assert(lines.length >= 1); assert.equal(texts.length, 0)
   assert(elements.get('detail').textContent.includes('🚀')); assert(elements.get('detail').textContent.includes('repo / main'))

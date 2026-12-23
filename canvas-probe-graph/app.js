@@ -2,6 +2,7 @@
 var state = document.getElementById('state');
 var detail = document.getElementById('detail');
 var canvas = document.getElementById('graph');
+var drawButton = document.getElementById('draw');
 var host = window.dshCanvas;
 var latestParams = null;
 state.textContent = 'JS 已执行，等待 init.params。';
@@ -48,18 +49,14 @@ function draw() {
     state.textContent = '最小提交图失败：' + String(error && error.message);
   }
 }
-function scheduleDraw() {
-  if (window.queueMicrotask) window.queueMicrotask(draw);
-  else window.setTimeout(draw, 0);
-}
 try {
   host.onInit(function (message) {
     latestParams = message && message.params;
-    state.textContent = '收到 Git 参数，准备绘制。';
-    scheduleDraw();
+    drawButton.disabled = false;
+    state.textContent = '收到 Git 参数，请点击绘制提交图。';
   });
+  drawButton.addEventListener('click', draw);
 } catch (error) {
   state.textContent = 'onInit 注册失败：' + String(error && error.message);
 }
 host.ready();
-scheduleDraw();
