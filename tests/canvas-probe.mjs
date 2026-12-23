@@ -11,6 +11,7 @@ const graphSource = fs.readFileSync(new URL('canvas-probe-graph/app.js', root), 
 assert(!jsonSource.includes('invoke(')); assert(!graphSource.includes('ResizeObserver'))
 assert(graphSource.includes('JSON.parse(params.probe)'))
 assert(!graphSource.includes('setTransform'))
+assert(graphSource.includes('window.queueMicrotask(draw)'))
 assert(graphSource.indexOf('host.onInit') < graphSource.indexOf('host.ready()'))
 const jsonEffect = createProbeJsonCheckEffect()
 assert.deepEqual(jsonEffect.params, { probe: '{"v":1,"commits":[]}' })
@@ -44,7 +45,8 @@ try {
   assert(snapshot.commits.some(c => c.subject.includes('🚀'))); assert.equal(snapshot.commits.length, 2)
   const boot = fs.readFileSync(new URL('./fixtures/canvas-boot.js', import.meta.url), 'utf8')
   new Function('window', 'document', 'Window', 'Document', boot)(window, document, Window, Document)
-  window.setTimeout = fn => { timers.push(fn); return timers.length }
+  window.queueMicrotask = fn => { timers.push(fn); return timers.length }
+  window.setTimeout = () => { throw new Error('microtask should be preferred') }
   window.__dshGoCanvas._deliver({ t: 'init', p: { v: 1, locale: 'zh-CN', params: effect.params } })
   new Function('window', 'document', 'getComputedStyle', graphSource)(window, document, () => ({ getPropertyValue: () => '#3d6fd6' }))
   assert.equal(arcs.length, 0)

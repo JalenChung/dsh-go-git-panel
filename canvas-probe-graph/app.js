@@ -50,14 +50,18 @@ function draw() {
     state.textContent = '最小提交图失败：' + String(error && error.message);
   }
 }
+function scheduleDraw() {
+  if (window.queueMicrotask) window.queueMicrotask(draw);
+  else window.setTimeout(draw, 0);
+}
 try {
   host.onInit(function (message) {
     latestParams = message && message.params;
     state.textContent = '收到 Git 参数，准备绘制。';
-    window.setTimeout(draw, 0);
+    scheduleDraw();
   });
 } catch (error) {
   state.textContent = 'onInit 注册失败：' + String(error && error.message);
 }
 host.ready();
-window.setTimeout(draw, 0);
+scheduleDraw();

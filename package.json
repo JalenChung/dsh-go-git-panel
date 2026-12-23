@@ -186,24 +186,24 @@
       ],
       "canvases": [
         {
-          "id": "size-draw-check",
+          "id": "line-draw-check",
           "title": {
-            "zh": "Canvas尺寸自检",
-            "en": "Canvas size check"
+            "zh": "Canvas直线自检",
+            "en": "Canvas line check"
           },
           "icon": "puzzle",
-          "root": "canvas-size-draw",
+          "root": "canvas-line-draw",
           "entry": "index.html",
           "placement": ["features", "plugin"]
         },
         {
-          "id": "text-draw-check",
+          "id": "probe-graph",
           "title": {
-            "zh": "Canvas文字自检",
-            "en": "Canvas text check"
+            "zh": "无缩放提交图",
+            "en": "Unscaled commit graph"
           },
-          "icon": "puzzle",
-          "root": "canvas-text-draw",
+          "icon": "chart",
+          "root": "canvas-probe-graph",
           "entry": "index.html",
           "placement": ["features", "plugin"]
         }
