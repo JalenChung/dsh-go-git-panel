@@ -220,3 +220,5 @@ Git 首页现在提供「原生参数自检」和「参数提交图」两个按�
 现改为 Base64 ASCII 单参数方案：`canvas-base64-json` / id `base64-json-check`（标题「Base64 JSON自检」）传普通JSON的Base64；`canvas-base64-graph` / id `base64-graph`（标题「Base64提交图」）传真实Git快照的Base64。参数只有p0或json一个ASCII字符串，不再含明文引号、花括号或提交说明。真实Git数据保留短哈希、说明前缀、短父哈希、泳道和HEAD，最多2条；页面用 atob + UTF-8 TextDecoder 解码后在原生Canvas绘制，无PNG、live或观察器。普通JSON页无Git和Canvas。
 
 原明文JSON与单字段提交图源码保留，当前声明仅这两个Base64入口；新id避开旧熔断。真实Git的Unicode说明、Base64预算及官方App引导回放绘图均做离线测试。动作在宿主JS中，须用户重启内核后从Git首页Base64 JSON自检、Base64提交图按钮进入，不重装App。真机结果待确认。
+
+当前引擎时序核对：宿主进程27238启动于2026-12-23 14:58:37，Base64修复4eff495提交于15:07:24，因此当前进程尚未加载Base64新动作。须用户本轮后在插件详情页重启内核以重载，再测试首页Base64 JSON自检与Base64提交图；旧进程行为不能代表Base64方案失败。
