@@ -51,22 +51,22 @@ try {
   const other = { sessionId: 'canvas-other' }
   ui(scope).manualRepo = repo
   ui(scope).canvasShown = 2
-  const host = createTestHost({ dir: root, caps: { app: '2.2.0', features: ['hooks', 'canvas'] } })
+  const host = createTestHost({ dir: root, caps: { app: '2.2.0', features: ['hooks', 'canvas', 'open-params'] } })
   apply(host.ctx)
-  const feed = host.subscribe('commit-graph', scope)
-  assert.equal(feed.data.transportTest, true)
   let gitFeedData
   cancelGitFeed = createGitCanvasDataHandler()(scope, data => { gitFeedData = data }, { locale: 'zh-CN' })
   assert.equal(gitFeedData.shown, 2)
-  assert.equal((await host.invoke('commit-graph', { surface: 'canvas', scope, action: 'graph.more' })).issues.length, 0)
-  assert.equal(ui(scope).canvasShown, 12)
+  ui(scope).canvasShown = 12
+  cancelGitFeed()
+  cancelGitFeed = createGitCanvasDataHandler()(scope, data => { gitFeedData = data }, { locale: 'zh-CN' })
   assert.equal(gitFeedData.shown, 4)
   assert.equal(buildCanvasData(scope).shown, 4)
-  await host.invoke('commit-graph', { surface: 'canvas', scope, action: 'graph.scope' })
-  assert.equal(ui(scope).canvasScope, 'branch')
+  ui(scope).canvasScope = 'branch'
+  cancelGitFeed()
+  cancelGitFeed = createGitCanvasDataHandler()(scope, data => { gitFeedData = data }, { locale: 'zh-CN' })
   assert.equal(gitFeedData.scope, 'branch')
   const hash = buildCanvasData(scope).commits[0].short
-  const opened = await host.invoke('commit-graph', { surface: 'canvas', scope, action: 'canvas.commit.open', value: { hash } })
+  const opened = await host.invoke('home', { scope, action: 'canvas.commit.open', value: { hash } })
   assert.deepEqual(opened.effects, [{ type: 'open', page: 'panel:diff' }])
   assert.equal(ui(scope).diff.hash, hash)
   assert.equal(ui(other).diff, null)
@@ -75,11 +75,11 @@ try {
   const home = await host.view('home', { scope })
   const graphButtons = home.view.children.find(n => n.type === 'actions' && Array.isArray(n.items) && n.items.some(i => i.label === '画布自检'))
   assert.equal(graphButtons.items[0].action.args.to, 'canvas-smoke')
-  assert.equal(graphButtons.items[1].label, '原生通道自检')
-  assert.equal(graphButtons.items[1].action.args.to, 'commit-graph')
+  assert.equal(graphButtons.items[1].label, '原生参数自检')
+  assert.equal(graphButtons.items[1].action, 'canvas-param.check')
   assert.equal(graphButtons.items[2].action, 'html-graph.ask')
-  const nativeGraph = await host.invoke('home', { scope, action: 'nav.open', value: { to: 'commit-graph' } })
-  assert.deepEqual(nativeGraph.effects, [{ type: 'open', page: 'canvas:commit-graph' }], JSON.stringify(nativeGraph.issues))
+  const nativeParam = await host.invoke('home', { scope, action: 'canvas-param.check' })
+  assert.deepEqual(nativeParam.effects, [{ type: 'open', page: 'canvas:param-check', params: { probe: '参数通道正常' } }], JSON.stringify(nativeParam.issues))
   const ask = await host.invoke('home', { scope, action: 'html-graph.ask' })
   assert(ask.effects.find(e => e.type === 'insert').text.includes(repo))
   assert(ask.effects.find(e => e.type === 'insert').text.includes('scripts/export-commit-graph.mjs'))
@@ -99,10 +99,10 @@ try {
   assert.deepEqual(parsed.issues.filter(i => i.severity === 'error'), [])
   for (const features of [['canvas'], []]) {
     const row = host.contributions({ features })
-    assert(row.contributes.canvases[0].ready)
+    assert.equal(row.contributes.canvases[0].ready, features.includes('canvas'))
     assert(row.contributes.canvases[1].ready)
     assert.equal(row.contributes.canvases[1].id, 'canvas-smoke')
-    assert.equal(row.contributes.canvases[0].fallbackPanel, 'home')
+    assert.equal(row.contributes.canvases[0].id, 'param-check')
   }
   console.log('PASS: real Git merge graph, branch scope, pagination, bounded JSON and legacy fallback')
 } finally {

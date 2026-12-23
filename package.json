@@ -34,6 +34,7 @@
     "scripts",
     "canvas",
     "canvas-data",
+    "canvas-param",
     "cordis.patch.yml",
     "README.md",
     "README.en.md",
@@ -168,16 +169,15 @@
       ],
       "canvases": [
         {
-          "id": "commit-graph",
+          "id": "param-check",
           "title": {
-            "zh": "原生通道自检",
-            "en": "Native channel check"
+            "zh": "原生参数自检",
+            "en": "Native parameter check"
           },
-          "icon": "chart",
-          "root": "canvas-data",
+          "icon": "puzzle",
+          "root": "canvas-param",
           "entry": "index.html",
-          "placement": ["session.tab", "features", "plugin"],
-          "fallbackPanel": "home"
+          "placement": ["features", "plugin"]
         },
         {
           "id": "canvas-smoke",

@@ -96,6 +96,16 @@ App 的 NativePluginPanels / NativeCanvasEntryCard 会按所选 NativeCanvas 的
 
 若小载荷正常，再查真实 Git 数据的读取/字段；若小载荷仍停止响应，重点查 App 的 live 数据订阅/送达路径，而不是 Git 绘图。真机结果待确认。
 
+## 极小 live 载荷仍失败，改用 init.params 递送
+
+用户于 2026-12-23 11:27 发来「原生通道自检」停止响应截图。该页面只有极小的测试对象，没有 Git 读取、轮询或 Canvas；其与正常 init 自检的关键差异是 live 数据订阅及 data 回调。因此当前真机证据表明失败集中在 live 数据订阅/送达路径，而不是 Git 内容大小或绘图。尚不能据此确定 App 内部具体源码根因。
+
+官方协议 §14.2 与 2.3.0 NativeCanvasView 源码支持带参 open：效果 `{type:'open', page:'canvas:<id>', params:{...}}` 把最多8个标量参数送入 init.params，要求参数总大小不超过1KiB、单项字符串不超过512字符。这不要求 live 数据订阅。
+
+新增 `canvas-param` 与独立画布 id `param-check`，没有 dataFn、Git 读取或 Canvas。首页「原生参数自检」动作返回带 `probe:'参数通道正常'` 的 open canvas 效果，页面显示 init.params 的实际内容。回归测试发现简写 `{open:'canvas:…', params:…}` 会丢掉顶层 params，现已使用完整对象 `{type:'open', page:'canvas:param-check', params:{probe:'参数通道正常'}}`；这也是明确的实现细节错误。为避开旧 commit-graph 的熔断表，使用新 id；原提交图绘图源码和 createGitCanvasDataHandler 保留，原 commit-graph 画布声明暂移除。成功的 canvas-smoke init 自检保留。新参数画布不声明 fallbackPanel，以免熔断时误退回普通面板而被误认为参数成功。
+
+参数必须从首页「原生参数自检」按钮进入；插件详情页直接打开同一画布没有参数，页面会明确提示。动作处理在宿主 JS 中，需用户在本轮后重启本机引擎一次才能生效；不重装 App。参数通道真机成功后再把真实 Git 快照通过 params 递送并在插件内绘制。
+
 ## 下一步
 
 打开首页「画布自检」，先观察是否在 5 秒后停止响应或熔断。若此页能正常停留，再打开提交图。若仍失败，保留相同最小复现，进一步核对 App/WebView 的真实消息通道，不继续靠改提交图算法排除问题。

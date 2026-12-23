@@ -28,7 +28,7 @@ async function get(id, file) {
   return res
 }
 try {
-  scoped.canvas('commit-graph', { data(scope, emit) { emit({ version: 1 }); return () => {} }, actions: {} })
+  scoped.canvas('param-check', {})
   scoped.canvas('canvas-smoke', {})
   const manifest = await get('canvas-smoke', '_manifest')
   assert.equal(manifest.status, 200)
@@ -41,11 +41,11 @@ try {
   assert(!html.body.toString().includes('<canvas'))
   const row = core.contributions({ versions: [1], app: '2.2.0', locale: 'zh-CN', features: ['canvas', 'hooks'], key: 'isolated-test' }).plugins.find(p => p.pkg === 'dsh-go-git-panel')
   assert.equal(row.contributes.canvases.find(c => c.id === 'canvas-smoke').live, false)
-  assert.equal(row.contributes.canvases.find(c => c.id === 'commit-graph').live, true)
-  assert.equal(row.contributes.canvases.find(c => c.id === 'commit-graph').title, '原生通道自检')
-  const dataHtml = await get('commit-graph', 'index.html')
-  assert.equal(dataHtml.status, 200)
-  assert(!dataHtml.body.toString().includes('<canvas'))
+  assert.equal(row.contributes.canvases.find(c => c.id === 'param-check').live, false)
+  assert.equal(row.contributes.canvases.find(c => c.id === 'param-check').title, '原生参数自检')
+  const paramHtml = await get('param-check', 'index.html')
+  assert.equal(paramHtml.status, 200)
+  assert(!paramHtml.body.toString().includes('<canvas'))
   const js = await get('canvas-smoke', 'app.js')
   assert.equal(js.status, 200)
   assert.equal(js.headers['content-type'], 'text/javascript; charset=utf-8')
