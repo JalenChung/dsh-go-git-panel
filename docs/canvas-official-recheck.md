@@ -108,6 +108,12 @@ App 的 NativePluginPanels / NativeCanvasEntryCard 会按所选 NativeCanvas 的
 
 参数必须从首页「原生参数自检」按钮进入；插件详情页直接打开同一画布没有参数，页面会明确提示。动作处理在宿主 JS 中，需用户在本轮后重启本机引擎一次才能生效；不重装 App。参数通道真机成功后再把真实 Git 快照通过 params 递送并在插件内绘制。
 
+## 真实 Git 参数快照准备（未启用）
+
+新增 `lib/param-graph.js` 与真实临时仓库测试：读取最多3条提交，保留短哈希、说明、父提交、泳道、HEAD、仓库/分支、范围、offset 和 hasMore。数据按 Unicode 码点分成 p0/p1 等标量字符串，单块最多300字节，整组最多8字段且总JSON不超过1KiB，符合 App open params 限制。构造完整 `{type:'open', page:'canvas:…', params}` 效果，不启用 live 订阅。
+
+此辅助模块尚未替换画布入口或启动绘图；参数通道真机成功后再接入。合并双父、分支范围、offset、Unicode 和1KiB限制使用真实临时Git仓库测试。
+
 ## 下一步
 
 打开首页「画布自检」，先观察是否在 5 秒后停止响应或熔断。若此页能正常停留，再打开提交图。若仍失败，保留相同最小复现，进一步核对 App/WebView 的真实消息通道，不继续靠改提交图算法排除问题。
