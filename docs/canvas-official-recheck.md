@@ -132,6 +132,7 @@ Git 首页现在提供「原生参数自检」和「参数提交图」两个按�
 
 下一步从同一 Git 首页点「原生参数自检」：该页没有 Canvas，只显示 init.params.probe 的实际内容。若显示「收到参数：参数通道正常」，再定位真实 Git 快照/绘图；若仍失败或没有参数，则定位带参 open/init.params 路径。已有宿主动作均已加载，不需要为这次自检再次重装 App。
 
-## 下一步
+## 官方带参打开调用链核对
 
+重新读取 v2.3.0 NativeTaps、openNativeCanvas、openNativeCanvasScreen 与 NativeCanvasView：OpenEffect 的 params 传给 openNativeCanvas，再传给 NativeCanvasPage/NativeCanvasView；ready 后 init 对象包含 `'params': widget.params`。源码中没有看到明显的参数丢弃或错映射。这个静态核对不替代真机执行，仍须通过无 Canvas 的「原生参数自检」判断参数是否真正送达网页。
 打开首页「画布自检」，先观察是否在 5 秒后停止响应或熔断。若此页能正常停留，再打开提交图。若仍失败，保留相同最小复现，进一步核对 App/WebView 的真实消息通道，不继续靠改提交图算法排除问题。
