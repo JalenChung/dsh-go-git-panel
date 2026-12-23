@@ -69,6 +69,7 @@ try {
   const home = await host.view('home', { scope })
   const graphButtons = home.view.children.find(n => n.type === 'actions' && Array.isArray(n.items) && n.items.some(i => i.label === '画布自检'))
   assert.equal(graphButtons.items[0].action.args.to, 'canvas-smoke')
+  assert.equal(graphButtons.items[1].label, '原生数据自检')
   assert.equal(graphButtons.items[1].action.args.to, 'commit-graph')
   assert.equal(graphButtons.items[2].action, 'html-graph.ask')
   const nativeGraph = await host.invoke('home', { scope, action: 'nav.open', value: { to: 'commit-graph' } })

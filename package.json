@@ -33,6 +33,7 @@
     "lib",
     "scripts",
     "canvas",
+    "canvas-data",
     "cordis.patch.yml",
     "README.md",
     "README.en.md",
@@ -169,11 +170,11 @@
         {
           "id": "commit-graph",
           "title": {
-            "zh": "提交图",
-            "en": "Commit graph"
+            "zh": "原生数据自检",
+            "en": "Native data check"
           },
           "icon": "chart",
-          "root": "canvas",
+          "root": "canvas-data",
           "entry": "index.html",
           "placement": ["session.tab", "features", "plugin"],
           "fallbackPanel": "home"
