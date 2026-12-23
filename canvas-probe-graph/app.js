@@ -18,10 +18,10 @@ function draw() {
     var ctx = canvas.getContext('2d');
     if (!ctx) throw new Error('Canvas 2D 上下文不可用');
     ctx.clearRect(0, 0, 120, 120);
-    var color = getComputedStyle(document.documentElement).getPropertyValue('--dsh-primary').trim() || '#3d6fd6';
-    var surface = getComputedStyle(document.documentElement).getPropertyValue('--dsh-surface').trim() || '#f8fafe';
+    var color = '#3d6fd6';
+    var surface = '#f8fafe';
     var x = function (lane) { return 24 + (lane || 0) * 18; };
-    ctx.lineWidth = 2; ctx.strokeStyle = color; ctx.lineCap = 'round';
+    ctx.lineWidth = 2; ctx.strokeStyle = color;
     rows.forEach(function (commit, index) {
       (commit.parents || []).forEach(function (parent) {
         var target = -1;
