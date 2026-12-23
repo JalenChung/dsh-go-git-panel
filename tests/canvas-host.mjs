@@ -99,7 +99,16 @@ try {
   const graphHtml = fs.readFileSync(new URL('../canvas/index.html', import.meta.url), 'utf8')
   assert.match(graphHtml, /<script src="host\.js"><\/script>\s*<script src="graph\.js"><\/script>\s*<\/body>/)
   assert(!graphHtml.includes('defer'))
-  console.log('PASS: official bootstrap, ready-first graph, init/patch, invoke errors and official minimal ready() smoke canvas')
+  elements.set('state', {})
+  elements.set('detail', {})
+  deliver({ t: 'init', p: { v: 1, locale: 'zh-CN', params: { probe: '参数通道正常' } } })
+  const beforeParam = frames.length
+  run('../canvas-param/app.js')(window, document, Window, Document, HTMLDocument, console, context.Event, context.setTimeout, context.clearTimeout, context.setInterval, context.clearInterval)
+  assert.equal(frames.length, beforeParam + 1)
+  assert.equal(frames.at(-1).t, 'ready')
+  assert.match(elements.get('state').textContent, /收到参数：参数通道正常/)
+  assert.match(elements.get('detail').textContent, /未启用 live 数据订阅/)
+  console.log('PASS: official bootstrap, ready-first graph, init/patch, invoke errors, minimal ready and native init.params replay')
 } finally {
   for (const id of timerIds) { globalThis.clearTimeout(id); globalThis.clearInterval(id) }
 }

@@ -104,6 +104,8 @@ App 的 NativePluginPanels / NativeCanvasEntryCard 会按所选 NativeCanvas 的
 
 新增 `canvas-param` 与独立画布 id `param-check`，没有 dataFn、Git 读取或 Canvas。首页「原生参数自检」动作返回带 `probe:'参数通道正常'` 的 open canvas 效果，页面显示 init.params 的实际内容。回归测试发现简写 `{open:'canvas:…', params:…}` 会丢掉顶层 params，现已使用完整对象 `{type:'open', page:'canvas:param-check', params:{probe:'参数通道正常'}}`；这也是明确的实现细节错误。为避开旧 commit-graph 的熔断表，使用新 id；原提交图绘图源码和 createGitCanvasDataHandler 保留，原 commit-graph 画布声明暂移除。成功的 canvas-smoke init 自检保留。新参数画布不声明 fallbackPanel，以免熔断时误退回普通面板而被误认为参数成功。
 
+另用发布版 App 引导代码夹具直接投递 `init.params:{probe:'参数通道正常'}`，验证参数保存、onInit 回放与页面显示，ready 无高度且没有 data/live 订阅依赖；此项已通过离线测试。
+
 参数必须从首页「原生参数自检」按钮进入；插件详情页直接打开同一画布没有参数，页面会明确提示。动作处理在宿主 JS 中，需用户在本轮后重启本机引擎一次才能生效；不重装 App。参数通道真机成功后再把真实 Git 快照通过 params 递送并在插件内绘制。
 
 ## 下一步
