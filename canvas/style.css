@@ -42,7 +42,7 @@ main { max-width: 920px; margin: 0 auto; padding: 12px 12px max(18px, env(safe-a
 .commit-list { margin: 0; padding: 0; list-style: none; position: relative; }
 .commit-row { height: var(--row-height); border-bottom: 1px solid var(--line); display: grid; align-items: center; }
 .commit-row:last-child { border-bottom: 0; }
-.commit-info { min-width: 0; padding: 12px; }
+.commit-info { grid-column: 2; min-width: 0; padding: 12px; }
 .subject { display: block; margin: 0 0 5px; font-size: 14px; font-weight: 600; line-height: 1.4; overflow-wrap: anywhere; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
 .meta { margin: 0; color: var(--muted); font-size: 12px; line-height: 1.5; overflow-wrap: anywhere; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
 .refs { display: flex; gap: 5px; flex-wrap: nowrap; height: 22px; overflow: hidden; margin: 6px 0; }

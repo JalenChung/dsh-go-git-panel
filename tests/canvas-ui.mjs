@@ -85,6 +85,7 @@ const data = { version: 1, locale: 'zh', repoReady: true, repoName: 'test', bran
 api.update(data)
 while (frames.length) frames.shift()()
 assert.equal(elements.get('commit-list').children.length, 120)
+assert.equal(elements.get('commit-list').children[0].children[0].style.gridColumn, '2')
 assert.equal(elements.get('commit-list').children[0].children[0].children[0].textContent, '<img src=x onerror=alert(1)>')
 assert(arcCalls.length >= 240, 'all commits draw a node, with a separate HEAD ring')
 assert(curveCalls.length >= 2, 'merge edges must use actual Canvas curves')

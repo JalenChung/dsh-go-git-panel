@@ -161,6 +161,7 @@
       var row = make('li', 'commit-row');
       row.style.gridTemplateColumns = 'var(--graph-width) minmax(280px, 1fr)';
       var info = make('div', 'commit-info');
+      info.style.gridColumn = '2';
       var subject = make('p', 'subject', commit.subject);
       subject.title = commit.subject;
       info.appendChild(subject);

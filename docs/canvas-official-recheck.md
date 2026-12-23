@@ -52,6 +52,8 @@ App 2.2.0 的 pubspec.lock 锁定 hosted 的 `webview_flutter_android 4.14.1`，
 
 现已改为明确按画布 ID 集合映射：`commit-graph` 和 `canvas-smoke` 都返回 `canvas:<id>`，其他入口仍返回 `panel:<id>`。测试要求首页原生提交图打开效果严格等于 `{type:'open', page:'canvas:commit-graph'}`。
 
+进一步检查原生提交图的 Grid 行，也发现与 HTML 小应用相同的列布局问题：只有文字 info 子项却声明图列和文字列两列，info 自动进入图列。现已显式设置 `grid-column: 2`，第一列保留给 Canvas，文字固定到第二列。此改动在静态 graph.js/style.css 中，重新载入画布即可；入口映射在 lib/index.js 中，需重载本机引擎。原生提交图真机显示仍待用户验证。
+
 这个错误可以解释首页提交图按钮跳转不正确，但不能单独解释过去从插件独立画布入口出现的停止响应截图；旧页面写法差异也已按官方最小测试纠正。不能将全部症状无依据地归给一个原因。
 
 ## 下一步
