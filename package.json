@@ -52,6 +52,8 @@
     "canvas-size-draw",
     "canvas-text-draw",
     "canvas-line-draw",
+    "canvas-circle-line",
+    "canvas-circle-text",
     "cordis.patch.yml",
     "README.md",
     "README.en.md",
@@ -186,24 +188,24 @@
       ],
       "canvases": [
         {
-          "id": "draw-primitives",
+          "id": "circle-line-check",
           "title": {
-            "zh": "小尺寸组合自检",
-            "en": "Small combined primitive check"
+            "zh": "圆线组合自检",
+            "en": "Circle and line check"
           },
           "icon": "puzzle",
-          "root": "canvas-draw-primitives",
+          "root": "canvas-circle-line",
           "entry": "index.html",
           "placement": ["features", "plugin"]
         },
         {
-          "id": "probe-graph",
+          "id": "circle-text-check",
           "title": {
-            "zh": "无缩放提交图",
-            "en": "Unscaled commit graph"
+            "zh": "圆字组合自检",
+            "en": "Circle and text check"
           },
-          "icon": "chart",
-          "root": "canvas-probe-graph",
+          "icon": "puzzle",
+          "root": "canvas-circle-text",
           "entry": "index.html",
           "placement": ["features", "plugin"]
         }

@@ -338,3 +338,11 @@ Git 首页现在提供「原生参数自检」和「参数提交图」两个按�
 提交图canvas-probe-graph改为120×120 Canvas，只绘制真实Git节点和连线，提交短哈希与说明通过document.createElement/textContent写入labels，不再调用Canvas fillText。保留queueMicrotask调度与probe字段真实Git JSON，不生成PNG。当前声明/注册为draw-primitives与probe-graph，直线/尺寸/文字自检源码保留但暂不占入口。须重启内核后从首页分别测试小尺寸组合自检与无缩放提交图：组合成功则尺寸加组合是重点；提交图成功则获得原生Git展示验收；组合仍失败则继续拆两原语组合。
 
 当前引擎时序：宿主进程9708启动于2026-12-23 16:52:18，小尺寸与HTML文字修复37c9bdc提交于16:57:15，因此新代码尚未加载。须用户本轮后重启内核，再从Git首页分别点小尺寸组合自检与无缩放提交图。
+
+## 小尺寸组合与提交图仍失败，拆为两原语组合
+
+用户于2026-12-23 16:59发来「小尺寸组合自检」与「无缩放提交图」停止响应截图。120×120组合也失败，因此不只是320×180尺寸问题；提交图的HTML文字调整也未解决。
+
+现新增「圆线组合自检」canvas-circle-line / id circle-line-check，120×120只组合圆和直线；新增「圆字组合自检」canvas-circle-text / id circle-text-check，120×120只组合圆和文字。两者ready后绘图，不含Git或setTransform。当前声明/注册为circle-line-check与circle-text-check，小尺寸组合/提交图源码保留但暂不占入口。
+
+须重启内核后从首页分别测试：圆线失败则提交图节点/连线组合需改实现（如填充矩形连线）；圆字失败则fillText与其他绘图组合有问题；两者正常则继续查三原语组合、HTML labels或提交图自身逻辑。原生真实Git图仍未完成验收。

@@ -7,7 +7,6 @@ import { canvasRepositoryData, CANVAS_LIMIT } from '../lib/canvas-data.js'
 import { apply, buildCanvasData, createGitCanvasDataHandler } from '../lib/index.js'
 import { ui } from '../lib/state.js'
 import { decodeParamSnapshot } from '../lib/param-graph.js'
-import { decodeProbeParamSnapshot } from '../lib/probe-param-graph.js'
 
 const kit = path.join(process.env.DSH_HOME ?? path.join(os.homedir(), '.dsh'), 'skills/dsh-go-plugin/kit/lib')
 const { parseManifest } = await import(path.join(kit, 'bridge/manifest.js'))
@@ -73,13 +72,12 @@ try {
   assert.equal(ui(scope).diff.hash, hash)
   assert.equal(ui(other).diff, null)
   const home = await host.view('home', { scope })
-  const graphButtons = home.view.children.find(n => n.type === 'actions' && Array.isArray(n.items) && n.items.some(i => i.label === '小尺寸组合自检'))
-  assert.deepEqual(graphButtons.items.map(i => i.action), ['canvas-draw-primitives.check', 'canvas-probe-graph.open'])
-  const primitiveEffect = await host.invoke('home', { scope, action: 'canvas-draw-primitives.check' })
-  assert.deepEqual(primitiveEffect.effects, [{ type: 'open', page: 'canvas:draw-primitives' }])
-  const graphEffect = await host.invoke('home', { scope, action: 'canvas-probe-graph.open' })
-  assert.equal(graphEffect.effects[0].page, 'canvas:probe-graph')
-  assert.equal(decodeProbeParamSnapshot(graphEffect.effects[0].params).commits.length, 2)
+  const graphButtons = home.view.children.find(n => n.type === 'actions' && Array.isArray(n.items) && n.items.some(i => i.label === '圆线组合自检'))
+  assert.deepEqual(graphButtons.items.map(i => i.action), ['canvas-circle-line.check', 'canvas-circle-text.check'])
+  const lineEffect = await host.invoke('home', { scope, action: 'canvas-circle-line.check' })
+  assert.deepEqual(lineEffect.effects, [{ type: 'open', page: 'canvas:circle-line-check' }])
+  const textEffect = await host.invoke('home', { scope, action: 'canvas-circle-text.check' })
+  assert.deepEqual(textEffect.effects, [{ type: 'open', page: 'canvas:circle-text-check' }])
   const ask = await host.invoke('home', { scope, action: 'html-graph.ask' })
   assert(ask.effects.find(e => e.type === 'insert').text.includes(repo))
   assert(ask.effects.find(e => e.type === 'insert').text.includes('scripts/export-commit-graph.mjs'))
@@ -101,8 +99,8 @@ try {
     const row = host.contributions({ features })
     assert.equal(row.contributes.canvases[0].ready, features.includes('canvas'))
     assert.equal(row.contributes.canvases[1].ready, features.includes('canvas'))
-    assert.equal(row.contributes.canvases[1].id, 'probe-graph')
-    assert.equal(row.contributes.canvases[0].id, 'draw-primitives')
+    assert.equal(row.contributes.canvases[1].id, 'circle-text-check')
+    assert.equal(row.contributes.canvases[0].id, 'circle-line-check')
     if (features.includes('canvas')) assert(!row.issues.some(i => i.code === 'undeclared'))
   }
   console.log('PASS: real Git merge graph, branch scope, pagination, bounded JSON and legacy fallback')
