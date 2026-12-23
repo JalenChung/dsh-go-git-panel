@@ -37,6 +37,7 @@
     "canvas-param",
     "canvas-param-graph",
     "canvas-param-data",
+    "canvas-draw",
     "cordis.patch.yml",
     "README.md",
     "README.en.md",
@@ -171,13 +172,13 @@
       ],
       "canvases": [
         {
-          "id": "param-check",
+          "id": "draw-check",
           "title": {
-            "zh": "原生参数自检",
-            "en": "Native parameter check"
+            "zh": "Canvas 绘制自检",
+            "en": "Canvas draw check"
           },
           "icon": "puzzle",
-          "root": "canvas-param",
+          "root": "canvas-draw",
           "entry": "index.html",
           "placement": ["features", "plugin"]
         },
