@@ -185,8 +185,8 @@
         {
           "id": "draw-primitives",
           "title": {
-            "zh": "Canvas原语自检",
-            "en": "Canvas primitive check"
+            "zh": "无缩放原语自检",
+            "en": "Unscaled primitive check"
           },
           "icon": "puzzle",
           "root": "canvas-draw-primitives",
@@ -194,13 +194,13 @@
           "placement": ["features", "plugin"]
         },
         {
-          "id": "text-probe",
+          "id": "probe-graph",
           "title": {
-            "zh": "文本参数自检",
-            "en": "Text parameter check"
+            "zh": "无缩放提交图",
+            "en": "Unscaled commit graph"
           },
-          "icon": "puzzle",
-          "root": "canvas-text-probe",
+          "icon": "chart",
+          "root": "canvas-probe-graph",
           "entry": "index.html",
           "placement": ["features", "plugin"]
         }

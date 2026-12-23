@@ -10,6 +10,7 @@ const jsonSource = fs.readFileSync(new URL('canvas-probe-json/app.js', root), 'u
 const graphSource = fs.readFileSync(new URL('canvas-probe-graph/app.js', root), 'utf8')
 assert(!jsonSource.includes('invoke(')); assert(!graphSource.includes('ResizeObserver'))
 assert(graphSource.includes('JSON.parse(params.probe)'))
+assert(!graphSource.includes('setTransform'))
 assert(graphSource.indexOf('host.onInit') < graphSource.indexOf('host.ready()'))
 const jsonEffect = createProbeJsonCheckEffect()
 assert.deepEqual(jsonEffect.params, { probe: '{"v":1,"commits":[]}' })

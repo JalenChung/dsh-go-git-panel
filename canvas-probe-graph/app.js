@@ -17,7 +17,7 @@ function draw() {
     if (rows.some(function (c) { return c.lane > 4; })) throw new Error('最小图只支持最多5条泳道');
     var ctx = canvas.getContext('2d');
     if (!ctx) throw new Error('Canvas 2D 上下文不可用');
-    ctx.setTransform(2, 0, 0, 2, 0, 0); ctx.clearRect(0, 0, 320, 180);
+    ctx.clearRect(0, 0, 320, 180);
     var ink = getComputedStyle(document.documentElement).getPropertyValue('--dsh-ink').trim() || '#202631';
     var color = getComputedStyle(document.documentElement).getPropertyValue('--dsh-primary').trim() || '#3d6fd6';
     var surface = getComputedStyle(document.documentElement).getPropertyValue('--dsh-surface').trim() || '#f8fafe';

@@ -1,4 +1,4 @@
-// Verify the exact 2x transform, text, line and node primitives used by the graph.
+// Verify text, line and node drawing without setTransform or Git parameters.
 var state = document.getElementById('state');
 var canvas = document.getElementById('graph');
 state.textContent = 'JS 已执行，准备调用 ready。';
@@ -6,7 +6,7 @@ window.dshCanvas.ready();
 try {
   var ctx = canvas.getContext('2d');
   if (!ctx) throw new Error('Canvas 2D 上下文不可用');
-  ctx.setTransform(2, 0, 0, 2, 0, 0); ctx.clearRect(0, 0, 320, 180);
+  ctx.clearRect(0, 0, 320, 180);
   var ink = '#202631', color = '#3d6fd6', surface = '#f8fafe';
   ctx.lineWidth = 2; ctx.strokeStyle = color; ctx.lineCap = 'round';
   ctx.beginPath(); ctx.moveTo(24, 36); ctx.lineTo(24, 108); ctx.stroke();
