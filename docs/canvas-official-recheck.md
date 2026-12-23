@@ -28,6 +28,16 @@
 
 **手机执行结果尚待确认，不宣称 App 一定故障，也不宣称细节修复已成功。**
 
+## 官方 WebView 通道校验
+
+App 2.2.0 的 pubspec.lock 锁定 hosted 的 `webview_flutter_android 4.14.1`，SHA256 为 `4de8b3d1ff4ebe1bdb42e68a5e4f809194a3cb0117a8f495f590004f00da3964`。从 [官方 pub.dev 归档](https://pub.dev/api/archives/webview_flutter_android-4.14.1.tar.gz) 下载并校验相同哈希后，源码显示：
+
+- `AndroidJavaScriptChannelParams` 使用传入的通道名和字符串消息创建原生通道。
+- `JavaScriptChannel.postMessage(@NonNull String message)` 带 `@JavascriptInterface`，在主线程转发字符串。
+- 与 App 的 `DshGoCanvas.postMessage(JSON.stringify(payload))` 名称、字符串类型匹配，没有发现这一层的错配。
+
+公开 Android WebView 文档页面本次网络读取超时，未据此宣称已查阅其全文。另有公开实现报告在 `sandbox="allow-scripts"`、origin 为 null 的帧上实际调用了 JavascriptInterface，因此不能笼统断言这种沙箱必然不能调用原生接口；这不证明当前 App 的主帧实际可用。
+
 ## 下一步
 
 打开首页「画布自检」，先观察是否在 5 秒后停止响应或熔断。若此页能正常停留，再打开提交图。若仍失败，保留相同最小复现，进一步核对 App/WebView 的真实消息通道，不继续靠改提交图算法排除问题。
