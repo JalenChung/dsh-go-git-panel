@@ -79,6 +79,20 @@ try {
   assert.equal(frames.length, beforeSmoke + 1)
   assert.equal(frames.at(-1).t, 'ready')
   assert.equal(frames.at(-1).height, undefined)
+  assert.match(elements.get('state').textContent, /已收到宿主 init/)
+  let readyCalls = 0
+  elements.set('state', {})
+  const waitingWindow = {}
+  waitingWindow.dshCanvas = { onInit() {}, ready() { readyCalls++ } }
+  run('../canvas-smoke/app.js')(waitingWindow, document, Window, Document, HTMLDocument, console, context.Event, context.setTimeout, context.clearTimeout, context.setInterval, context.clearInterval)
+  assert.match(elements.get('state').textContent, /等待宿主 init/)
+  assert.equal(readyCalls, 1)
+  elements.set('state', {})
+  const failureWindow = {}
+  failureWindow.dshCanvas = { onInit() { throw new Error('init registration failed') }, ready() { readyCalls++ } }
+  run('../canvas-smoke/app.js')(failureWindow, document, Window, Document, HTMLDocument, console, context.Event, context.setTimeout, context.clearTimeout, context.setInterval, context.clearInterval)
+  assert.match(elements.get('state').textContent, /onInit 注册失败/)
+  assert.equal(readyCalls, 2)
   const smokeHtml = fs.readFileSync(new URL('../canvas-smoke/index.html', import.meta.url), 'utf8')
   assert.match(smokeHtml, /<body>[\s\S]*<script src="app\.js"><\/script><\/body>/)
   assert(!smokeHtml.includes('defer'))

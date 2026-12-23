@@ -181,8 +181,8 @@
         {
           "id": "canvas-smoke",
           "title": {
-            "zh": "官方最小自检",
-            "en": "Ready check"
+            "zh": "原生 init 自检",
+            "en": "Native init check"
           },
           "icon": "puzzle",
           "root": "canvas-smoke",
