@@ -55,7 +55,7 @@ try {
   assert.equal(updates.length, 0, 'early init must be queued until rendering is available')
   run('../canvas/graph.js')(window, document, Window, Document, HTMLDocument, console, context.Event, context.setTimeout, context.clearTimeout, context.setInterval, context.clearInterval)
   assert.equal(frames.length, 1)
-  assert.deepEqual({ type: frames[0].t, nonce: frames[0].nonce, seq: frames[0].seq, height: frames[0].height }, { type: 'ready', nonce: 'canvas-test-nonce', seq: 1, height: 1600 })
+  assert.deepEqual({ type: frames[0].t, nonce: frames[0].nonce, seq: frames[0].seq, height: frames[0].height }, { type: 'ready', nonce: 'canvas-test-nonce', seq: 1, height: undefined })
   window.GitGraphCanvas.update = data => updates.push(data)
   window.GitGraphCanvas.updateTheme = theme => themes.push(theme)
   document.readyCallback()
@@ -75,12 +75,17 @@ try {
   deliver({ t: 'invoke.result', p: { reqId: frames.at(-1).reqId, ok: false, error: 'gesture-required' } })
   assert.equal(await bad, false)
   const beforeSmoke = frames.length
-  run('../canvas-smoke/smoke.js')(window, document, Window, Document, HTMLDocument, console, context.Event, context.setTimeout, context.clearTimeout, context.setInterval, context.clearInterval)
+  run('../canvas-smoke/app.js')(window, document, Window, Document, HTMLDocument, console, context.Event, context.setTimeout, context.clearTimeout, context.setInterval, context.clearInterval)
   assert.equal(frames.length, beforeSmoke + 1)
   assert.equal(frames.at(-1).t, 'ready')
-  assert.match(elements.get('state').textContent, /收到宿主 init/)
-  assert.match(elements.get('detail').textContent, /提交图还需单独验收/)
-  console.log('PASS: official bootstrap, ready-first startup, init/patch, invoke errors and standalone smoke canvas')
+  assert.equal(frames.at(-1).height, undefined)
+  const smokeHtml = fs.readFileSync(new URL('../canvas-smoke/index.html', import.meta.url), 'utf8')
+  assert.match(smokeHtml, /<body>[\s\S]*<script src="app\.js"><\/script><\/body>/)
+  assert(!smokeHtml.includes('defer'))
+  const graphHtml = fs.readFileSync(new URL('../canvas/index.html', import.meta.url), 'utf8')
+  assert.match(graphHtml, /<script src="host\.js"><\/script>\s*<script src="graph\.js"><\/script>\s*<\/body>/)
+  assert(!graphHtml.includes('defer'))
+  console.log('PASS: official bootstrap, ready-first graph, init/patch, invoke errors and official minimal ready() smoke canvas')
 } finally {
   for (const id of timerIds) { globalThis.clearTimeout(id); globalThis.clearInterval(id) }
 }

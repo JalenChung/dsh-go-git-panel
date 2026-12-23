@@ -34,7 +34,7 @@
     return host.invoke(action, args).then(function () { return true }, function () { return false })
   }
 
-  // Ready must not depend on successful graph rendering. Deferred scripts are
-  // parsed before this one; the App can send init before graph's first paint.
-  host.ready(document.documentElement.scrollHeight || window.innerHeight || 320)
+  // Body-end classic scripts follow the official server test. Ready has no
+  // height argument and does not depend on successful graph rendering.
+  host.ready()
 })()

@@ -1,0 +1,31 @@
+# 原生画布：官方代码与文档重新核对
+
+## 当前事实
+
+- 本机仍是 App `2.2.0+12202012`。上游已发布 `2.3.0`（2026-12-23 本地时间可查），不能把 2.2.0 的结果称为最新版验收。
+- 官方 [2.3.0 能力文档](https://github.com/ccch1mneyyy/dsh-Go/blob/v2.3.0/docs/plugins/capabilities.md) 没有把 Canvas 列入支持清单；[协议设计文档 §14](https://github.com/ccch1mneyyy/dsh-Go/blob/v2.3.0/docs/design/native-plugins-protocol.md#L762) 说明了画布清单与静态资源路由，但没有 ready/init 的网页教程。官方 examples/plugins 目录也没有画布示例。
+- 因此，原生画布在源码中实现，但不能仅凭稳定文档宣称这是已完整文档化、真机验收过的能力。JS 接口依据正式发布源码，不来自凭空推测。
+
+## 官方测试实际写法
+
+[2.3.0 CanvasServer 测试](https://github.com/ccch1mneyyy/dsh-Go/blob/v2.3.0/app/test/ui/plugins/canvas/canvas_server_test.dart#L67-L125) 使用：
+
+```html
+<!doctype html><html><head><title>Demo</title></head><body><script src="app.js"></script></body></html>
+```
+
+`app.js` 只有 `window.dshCanvas.ready();`。没有 defer、高度参数或 onInit。App 注入引导代码必须先出现；测试明确要求 CSP 为 `sandbox allow-scripts`，不添加 `allow-same-origin`。
+
+对应版本的 canvas_server.dart 与 canvas_host.dart 和 2.2.0 相同；canvas_view.dart 只调整背景设置。不能据此保证升级 App 就会修好画布。
+
+## 本次纠正
+
+之前自检页把脚本放在 head 并使用 defer，还调用 ready(height) 与 onInit，确实和官方最小测试不同。不能仅凭旧自检失败完全排除我们的做法问题。
+
+现在将 `canvas-smoke/` 改为官方最小写法：body 末尾的普通 `app.js`，JS 只调用 `window.dshCanvas.ready();`。画布内显示静态说明文字，不依赖 JS 改文案。`commit-graph` 的脚本也移到 body 末尾，使用普通外链脚本，ready 无高度参数；保留真实 Git 数据与 init/patch/invoke 适配。
+
+测试覆盖脚本顺序、ready 无参数、真实桥夹具和既有功能。**手机结果尚待确认，不宣称 App 一定故障，也不宣称细节修复已成功。**
+
+## 下一步
+
+打开首页「画布自检」，先观察是否在 5 秒后停止响应或熔断。若此页能正常停留，再打开提交图。若仍失败，保留相同最小复现，进一步核对 App/WebView 的真实消息通道，不继续靠改提交图算法排除问题。
