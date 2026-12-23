@@ -152,3 +152,7 @@ Git 首页现在提供「原生参数自检」和「参数提交图」两个按�
 新增 `canvas-draw/` 与 id `draw-check`，标题「Canvas 绘制自检」，只画一个固定120×120的圆。无 Git 数据、无参数、无 live、无 onInit、无 ResizeObserver/MutationObserver 或滚动布局。App 注入引导后先调用无参数 ready，再同步获取2D上下文绘制圆；页面显示绘制成功或具体错误。此项用于把绘图 API 本身与 Git 参数解析分开。
 
 已成功的普通参数探针源码和记录保留，但不再占用两个画布声明名额。当前首页提供「Canvas 绘制自检」和「Git 参数自检」两个独立动作；Git 参数自检仍从首页携带真实参数。绘制自检和 Git 参数自检的真机结果均待确认。
+
+## Inspector 验证边界
+
+使用本机 Inspector 技能发现 http://127.0.0.1:9230 的 DevTools 目标只有 `DeepSeek Harness Host`（dsh://host），没有原生画布 WebView，不能直接取得画布脚本异常或执行状态。最近捕获13/12保存到 Git 私有目录（不提交原始profile）：13的701.5ms采样窗口主要在plugin-manager readBundles/listing的约635.8ms inclusive时间；12的2515.6ms窗口大部分idle，native routes WS onMessage含spawn约291.5ms inclusive时间。它们是Host V8采样，不是浏览器绘制trace，也不对应此前11:57用户画布停止响应操作，不能用来指认画布故障根因。没有开启新录制、暂停或向页面注入代码。
