@@ -54,6 +54,7 @@
     "canvas-line-draw",
     "canvas-circle-line",
     "canvas-circle-text",
+    "canvas-click-draw",
     "cordis.patch.yml",
     "README.md",
     "README.en.md",
@@ -188,13 +189,13 @@
       ],
       "canvases": [
         {
-          "id": "circle-line-check",
+          "id": "click-draw-check",
           "title": {
-            "zh": "圆线组合自检",
-            "en": "Circle and line check"
+            "zh": "点击绘制自检",
+            "en": "Click-to-draw check"
           },
           "icon": "puzzle",
-          "root": "canvas-circle-line",
+          "root": "canvas-click-draw",
           "entry": "index.html",
           "placement": ["features", "plugin"]
         },
