@@ -68,6 +68,12 @@ App 的 NativePluginPanels / NativeCanvasEntryCard 会按所选 NativeCanvas 的
 
 为避免一次加入过多逻辑，`canvas-smoke` 现在在成功的 body 普通脚本/无高度 ready 基线上仅增加 onInit，页面标题为「原生 init 自检」，没有 Git 数据或 Canvas。状态区分：JS 已执行但等待 init（ready 已调用、init 未到）、收到宿主 init（初始化通道正常）、onInit 注册失败（仍调用 ready 以显示具体错误）。真机结果待确认，不宣称提交图已修好。
 
+## 另一个已修正的实现差异：视口高度
+
+原生提交图的 graph-scroll 原来只有横向滚动和 `overflow-y: hidden`，没有最大高度。绘图函数使用 `scroll.clientHeight` 作为位图高度，因此可能为整张历史生成高 DPI Canvas；而正常显示的 HTML 小应用使用 max-height 280px。
+
+现已将原生画布滚动区改为 `overflow: auto; max-height: 280px`，与 HTML 正常版一致。Canvas 位图只覆盖可见视口，纵向滚动时平移图形；回归测试要求 120 行、3.25 倍像素密度时位图高度仍为 910px，而不是整张历史。已确认此实现差异，但尚未证明它就是真机停止响应的根因。init 自检没有 Canvas 或 Git 依赖，不受此次改动影响。
+
 ## 下一步
 
 打开首页「画布自检」，先观察是否在 5 秒后停止响应或熔断。若此页能正常停留，再打开提交图。若仍失败，保留相同最小复现，进一步核对 App/WebView 的真实消息通道，不继续靠改提交图算法排除问题。

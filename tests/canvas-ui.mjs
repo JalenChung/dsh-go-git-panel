@@ -11,7 +11,7 @@ class Element {
     this.dataset = {}
     this.style = { setProperty() {} }
     this.listeners = {}
-    this.clientHeight = 700
+    this.clientHeight = 280
     this.scrollTop = 0
     this.hidden = false
   }
@@ -89,8 +89,11 @@ assert.equal(elements.get('commit-list').children[0].children[0].style.gridColum
 assert.equal(elements.get('commit-list').children[0].children[0].children[0].textContent, '<img src=x onerror=alert(1)>')
 assert(arcCalls.length >= 240, 'all commits draw a node, with a separate HEAD ring')
 assert(curveCalls.length >= 2, 'merge edges must use actual Canvas curves')
-assert(elements.get('graph-canvas').height <= 2300, 'high DPI 120-row canvas must be viewport-bounded')
+assert.equal(elements.get('graph-canvas').height, 910, 'high DPI 120-row canvas must be viewport-bounded')
 assert(elements.get('graph-canvas').width <= 1400)
+const style = fs.readFileSync(fileURLToPath(new URL('../canvas/style.css', import.meta.url)), 'utf8')
+assert.match(style, /max-height: 280px/)
+assert.match(style, /overflow: auto/)
 const actions = []
 api.setDispatcher((action, args) => { actions.push({ action, args }); return true })
 assert.throws(() => api.dispatch('unsupported'), /Unsupported graph action/)
