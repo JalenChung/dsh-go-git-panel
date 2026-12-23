@@ -326,3 +326,5 @@ Git 首页现在提供「原生参数自检」和「参数提交图」两个按�
 现启用「Canvas直线自检」canvas-line-draw / id line-draw-check，120×120只画直线，不读Git、无文字/圆/setTransform。恢复「无缩放提交图」canvas-probe-graph / id probe-graph，真实Git数据与绘制内容不变，仍不调用setTransform。提交图的scheduleDraw改为优先window.queueMicrotask(draw)，不可用时才回退setTimeout，使init回调仍只保存参数，ready及init后的绘制不受官方quiet定时器影响。
 
 当前声明/注册为line-draw-check与probe-graph，尺寸/文字自检源码保留但暂不占入口。须用户重启内核后从首页分别测试直线自检与无缩放提交图。若直线失败，下一步改用Canvas填充矩形画连线；若提交图成功，则原生Git展示获得真机验收；若直线成功而提交图失败，继续查组合、数据映射或提交图自身逻辑。
+
+当前引擎时序：宿主进程899启动于2026-12-23 16:46:10，直线/微任务修复7d7508d提交于16:50:29，因此新代码尚未加载。须用户本轮后重启内核，再从Git首页分别点Canvas直线自检与无缩放提交图。
