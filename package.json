@@ -39,6 +39,7 @@
     "canvas-param-data",
     "canvas-draw",
     "canvas-param-graph-lite",
+    "canvas-param-size",
     "cordis.patch.yml",
     "README.md",
     "README.en.md",
@@ -184,13 +185,13 @@
           "placement": ["features", "plugin"]
         },
         {
-          "id": "param-data-check",
+          "id": "param-size-check",
           "title": {
-            "zh": "Git 参数自检",
-            "en": "Git parameter check"
+            "zh": "长参数自检",
+            "en": "Long parameter check"
           },
           "icon": "puzzle",
-          "root": "canvas-param-data",
+          "root": "canvas-param-size",
           "entry": "index.html",
           "placement": ["features", "plugin"]
         }
