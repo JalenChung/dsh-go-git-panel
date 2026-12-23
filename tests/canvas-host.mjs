@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { createParamGraphEffect, decodeParamSnapshot } from '../lib/param-graph.js'
 
 // Run the App's verified v2.2.0-run.2 bootstrap, not an invented bridge.
 class Window {}
@@ -108,7 +109,18 @@ try {
   assert.equal(frames.at(-1).t, 'ready')
   assert.match(elements.get('state').textContent, /收到参数：参数通道正常/)
   assert.match(elements.get('detail').textContent, /未启用 live 数据订阅/)
-  console.log('PASS: official bootstrap, ready-first graph, init/patch, invoke errors, minimal ready and native init.params replay')
+  const gitEffect = createParamGraphEffect(process.cwd(), { limit: 3 }, 'param-data-check')
+  const gitSnapshot = decodeParamSnapshot(gitEffect.params)
+  elements.set('state', {})
+  elements.set('detail', {})
+  deliver({ t: 'init', p: { v: 1, locale: 'zh-CN', params: gitEffect.params } })
+  const beforeGitParam = frames.length
+  run('../canvas-param-data/app.js')(window, document, Window, Document, HTMLDocument, console, context.Event, context.setTimeout, context.clearTimeout, context.setInterval, context.clearInterval)
+  assert.equal(frames.length, beforeGitParam + 1)
+  assert.match(elements.get('state').textContent, new RegExp(`收到 Git 参数：${gitSnapshot.commits.length} 条提交`))
+  assert(elements.get('detail').textContent.includes(gitSnapshot.repo))
+  assert(elements.get('detail').textContent.includes(gitSnapshot.branch))
+  console.log('PASS: official bootstrap, ready-first graph, init/patch, invoke errors, minimal ready, params and real Git decode replay')
 } finally {
   for (const id of timerIds) { globalThis.clearTimeout(id); globalThis.clearInterval(id) }
 }

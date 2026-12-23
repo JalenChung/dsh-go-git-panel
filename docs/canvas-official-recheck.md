@@ -159,6 +159,8 @@ Git 首页现在提供「原生参数自检」和「参数提交图」两个按�
 
 同一回复中的参数截图时间为12:23，标题是「原生参数自检」，仍是普通 probe 参数探针，不是「Git 参数自检」。它不能证明真实 Git 参数已正确解析，也不能证明 Git 参数有误。下一步必须点同一首页的「Git 参数自检」，确认条数、仓库和分支。最小圆形绘制成功不等于提交图复杂绘制已经验收。
 
+另用当前项目的真实 Git 快照经官方 App 引导夹具投递到 canvas-param-data 自检代码，实际 onInit 回放、JSON解码、提交条数及仓库/分支显示通过，ready无高度。该离线链未发现真实参数生成/解码错误，但仍不能代替用户在「Git 参数自检」页面的真机结果。
+
 ## Inspector 验证边界
 
 使用本机 Inspector 技能发现 http://127.0.0.1:9230 的 DevTools 目标只有 `DeepSeek Harness Host`（dsh://host），没有原生画布 WebView，不能直接取得画布脚本异常或执行状态。最近捕获13/12保存到 Git 私有目录（不提交原始profile）：13的701.5ms采样窗口主要在plugin-manager readBundles/listing的约635.8ms inclusive时间；12的2515.6ms窗口大部分idle，native routes WS onMessage含spawn约291.5ms inclusive时间。它们是Host V8采样，不是浏览器绘制trace，也不对应此前11:57用户画布停止响应操作，不能用来指认画布故障根因。没有开启新录制、暂停或向页面注入代码。
