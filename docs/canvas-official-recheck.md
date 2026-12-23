@@ -280,3 +280,11 @@ Git 首页现在提供「原生参数自检」和「参数提交图」两个按�
 - 「Canvas原语自检」canvas-draw-primitives.check，使用draw-primitives页面，执行提交图同款2倍setTransform、fillText、直线与节点绘制，不读Git、不接收参数。
 
 当前声明与宿主注册均为text-probe/draw-primitives，无undeclared；原提交图源码保留但暂不作为入口。若Git文本正常，真实数据递送/解析正常；若原语正常，基本绘图调用正常；失败分别指向Git数据或共用原语。首页动作改变须重启内核后依次测试两项，原生真实Git提交图仍未完成验收。
+
+## 修复 init 回调内同步绘制的时序差异
+
+进一步对照发现：旧提交图在onInit回调中同步完成JSON解码和Canvas绘制；成功的官方init自检在回调中只设置文字，成功的圆形原语则在ready之后绘制。这为“绘制阻塞init递送”提供了可验证的实现假设。
+
+现将canvas-probe-graph/app.js改为onInit只保存latestParams并设置「准备绘制」状态，host.ready()返回后及init到达后通过setTimeout(draw,0)绘制。绘制算法不变，不使用live或观察器。测试确认init返回后尚未绘制，定时器执行后才产生真实节点/文字。
+
+恢复首页「探针字段提交图」入口，当前声明/注册为text-probe与probe-graph，Git文本自检保留；原语自检源码保留但暂不占入口。此修改需要重启内核后从首页提交图按钮验收。时序假设仍需真机结果确认，不宣称根因已证实。

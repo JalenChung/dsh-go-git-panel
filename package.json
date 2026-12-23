@@ -183,13 +183,13 @@
       ],
       "canvases": [
         {
-          "id": "draw-primitives",
+          "id": "probe-graph",
           "title": {
-            "zh": "Canvas原语自检",
-            "en": "Canvas primitive check"
+            "zh": "探针字段提交图",
+            "en": "Probe-param commit graph"
           },
-          "icon": "puzzle",
-          "root": "canvas-draw-primitives",
+          "icon": "chart",
+          "root": "canvas-probe-graph",
           "entry": "index.html",
           "placement": ["features", "plugin"]
         },
