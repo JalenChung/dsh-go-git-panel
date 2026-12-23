@@ -136,3 +136,13 @@ Git 首页现在提供「原生参数自检」和「参数提交图」两个按�
 
 重新读取 v2.3.0 NativeTaps、openNativeCanvas、openNativeCanvasScreen 与 NativeCanvasView：OpenEffect 的 params 传给 openNativeCanvas，再传给 NativeCanvasPage/NativeCanvasView；ready 后 init 对象包含 `'params': widget.params`。源码中没有看到明显的参数丢弃或错映射。这个静态核对不替代真机执行，仍须通过无 Canvas 的「原生参数自检」判断参数是否真正送达网页。
 打开首页「画布自检」，先观察是否在 5 秒后停止响应或熔断。若此页能正常停留，再打开提交图。若仍失败，保留相同最小复现，进一步核对 App/WebView 的真实消息通道，不继续靠改提交图算法排除问题。
+
+## 原生参数递送真机成功
+
+用户于 2026-12-23 12:23 发来「原生参数自检」正常显示截图：「收到参数：参数通道正常；原生参数递送正常，未启用 live 数据订阅。」因此 ready、init 和带参 open/init.params 网页通道均可用，不需要再查这些基础层。
+
+## 真实 Git 参数与绘图隔离
+
+此前参数提交图仍停止响应。现在新增 `canvas-param-data` 与独立 id `param-data-check`（标题「Git 参数自检」），从首页同一真实 Git 参数动作进入，但只解码 init.params 并显示提交条数、仓库和分支，不使用 Canvas。原 `canvas-param-graph/` 绘图源码保留，其画布入口暂时改为参数数据自检；原 `param-check` 普通参数探针保留。
+
+该自检使用 body 普通脚本、无高度 ready、无 live、无 invoke，与原提交图相同的 p0/p1 快照解码方式。新的画布 ID 避免旧熔断；动作目标在宿主 JS 中更改，需重启内核后生效。必须从 Git 首页「Git 参数自检」按钮进入，才带真实 Git 参数。若条数/仓库/分支正常，问题缩小到绘图层；若无参数、解析错误或停止响应，则定位真实 Git 快照的递送/解码。

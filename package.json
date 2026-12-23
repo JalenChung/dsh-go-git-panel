@@ -36,6 +36,7 @@
     "canvas-data",
     "canvas-param",
     "canvas-param-graph",
+    "canvas-param-data",
     "cordis.patch.yml",
     "README.md",
     "README.en.md",
@@ -181,13 +182,13 @@
           "placement": ["features", "plugin"]
         },
         {
-          "id": "param-graph",
+          "id": "param-data-check",
           "title": {
-            "zh": "参数提交图",
-            "en": "Parameter commit graph"
+            "zh": "Git 参数自检",
+            "en": "Git parameter check"
           },
-          "icon": "chart",
-          "root": "canvas-param-graph",
+          "icon": "puzzle",
+          "root": "canvas-param-data",
           "entry": "index.html",
           "placement": ["features", "plugin"]
         }
