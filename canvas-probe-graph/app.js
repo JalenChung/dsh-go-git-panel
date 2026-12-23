@@ -2,7 +2,6 @@
 var state = document.getElementById('state');
 var detail = document.getElementById('detail');
 var canvas = document.getElementById('graph');
-var labels = document.getElementById('labels');
 var host = window.dshCanvas;
 var latestParams = null;
 state.textContent = 'JS 已执行，等待 init.params。';
@@ -36,15 +35,15 @@ function draw() {
         ctx.stroke();
       });
     });
-    labels.replaceChildren();
+    var text = [];
     rows.forEach(function (commit, index) {
       var px = x(commit.lane), py = 36 + index * 72;
       ctx.strokeStyle = color; ctx.fillStyle = color; ctx.beginPath(); ctx.arc(px, py, commit.head ? 6 : 4, 0, Math.PI * 2);
       if (commit.head) { ctx.fillStyle = surface; ctx.fill(); ctx.stroke(); } else ctx.fill();
-      var label = document.createElement('div'); label.textContent = commit.id + ' ' + commit.subject; labels.appendChild(label);
+      text.push(commit.id + ' ' + commit.subject);
     });
     state.textContent = '真实 Git 参数：' + rows.length + ' 条提交，Canvas 节点和连线已绘制。';
-    detail.textContent = String(data.repo || '') + ' / ' + String(data.branch || '') + ' · 不执行 Git 操作。';
+    detail.textContent = String(data.repo || '') + ' / ' + String(data.branch || '') + ' · ' + text.join(' / ') + ' · 不执行 Git 操作。';
   } catch (error) {
     state.textContent = '最小提交图失败：' + String(error && error.message);
   }

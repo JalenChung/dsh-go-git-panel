@@ -199,13 +199,13 @@
           "placement": ["features", "plugin"]
         },
         {
-          "id": "circle-text-check",
+          "id": "probe-graph",
           "title": {
-            "zh": "圆字组合自检",
-            "en": "Circle and text check"
+            "zh": "无缩放提交图",
+            "en": "Unscaled commit graph"
           },
-          "icon": "puzzle",
-          "root": "canvas-circle-text",
+          "icon": "chart",
+          "root": "canvas-probe-graph",
           "entry": "index.html",
           "placement": ["features", "plugin"]
         }
