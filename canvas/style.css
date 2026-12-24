@@ -1,0 +1,59 @@
+:root {
+  color-scheme: light dark;
+  --bg: #f5f6f8;
+  --surface: #fff;
+  --text: #202631;
+  --muted: #606a79;
+  --line: #dfe3ea;
+  --accent: #17695d;
+  --accent-bg: #e0f2ec;
+  --error: #a32737;
+  --error-bg: #fff0f1;
+  --row-height: 224px;
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  font-size: 14px;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--text); }
+button { font: inherit; color: inherit; cursor: pointer; min-height: 44px; }
+button:disabled { cursor: wait; opacity: .55; }
+button:focus-visible, .graph-scroll:focus-visible { outline: 3px solid var(--accent); outline-offset: -3px; }
+button:hover:not(:disabled) { filter: brightness(.95); }
+.toolbar { padding: max(14px, env(safe-area-inset-top)) 14px 12px; background: var(--surface); border-bottom: 1px solid var(--line); }
+.heading { display: flex; align-items: center; gap: 10px; }
+.heading > div { flex: 1; min-width: 0; }
+h1 { margin: 0; font-size: 20px; }
+.repo { margin: 3px 0 0; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.back, .refresh { border: 1px solid var(--line); border-radius: 10px; background: var(--surface); padding: 0 12px; }
+.back { width: 44px; font-size: 22px; }
+.filters { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.filters button { padding: 0 13px; border: 1px solid var(--line); border-radius: 20px; background: var(--surface); }
+.filters button[aria-pressed="true"] { border-color: var(--accent); color: var(--accent); background: var(--accent-bg); font-weight: 600; }
+.count { margin-left: auto; color: var(--muted); font-size: 12px; }
+.branch { margin: 8px 0 0; color: var(--muted); overflow-wrap: anywhere; }
+.branch:empty, .error[hidden], .status[hidden], [hidden] { display: none; }
+main { max-width: 920px; margin: 0 auto; padding: 12px 12px max(18px, env(safe-area-inset-bottom)); }
+.error { padding: 12px; border: 1px solid var(--error); border-radius: 10px; color: var(--error); background: var(--error-bg); white-space: pre-wrap; overflow-wrap: anywhere; }
+.status { padding: 20px 8px; color: var(--muted); text-align: center; line-height: 1.6; }
+.graph-scroll { overflow: auto; max-height: 280px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); overscroll-behavior: contain; }
+.graph-scroll:has(.graph-board[hidden]) { display: none; }
+.graph-board { position: relative; width: max(100%, calc(var(--graph-width, 64px) + 280px)); }
+#graph-canvas { position: sticky; display: block; top: 0; left: 0; z-index: 1; pointer-events: none; }
+.commit-list { margin: 0; padding: 0; list-style: none; position: relative; }
+.commit-row { height: var(--row-height); border-bottom: 1px solid var(--line); display: grid; align-items: center; }
+.commit-row:last-child { border-bottom: 0; }
+.commit-info { grid-column: 2; min-width: 0; padding: 12px; }
+.subject { display: block; margin: 0 0 5px; font-size: 14px; font-weight: 600; line-height: 1.4; overflow-wrap: anywhere; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
+.meta { margin: 0; color: var(--muted); font-size: 12px; line-height: 1.5; overflow-wrap: anywhere; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+.refs { display: flex; gap: 5px; flex-wrap: nowrap; height: 22px; overflow: hidden; margin: 6px 0; }
+.ref { display: inline-block; border-radius: 5px; background: var(--accent-bg); color: var(--accent); font-size: 11px; line-height: 20px; padding: 0 6px; min-width: 0; flex: 0 1 auto; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.commit-button { border: 1px solid var(--line); border-radius: 8px; padding: 0 10px; margin-top: 7px; background: var(--surface); color: var(--accent); font-size: 12px; }
+.commit-button[aria-busy="true"] { border-color: var(--accent); background: var(--accent-bg); }
+.footer { padding-top: 12px; text-align: center; }
+.more { width: 100%; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); }
+.end { color: var(--muted); font-size: 12px; }
+@media (prefers-color-scheme: dark) {
+  :root { --bg: #14171c; --surface: #1d222a; --text: #edf0f5; --muted: #b1bac8; --line: #39414e; --accent: #83dac3; --accent-bg: #223e38; --error: #ffb1ba; --error-bg: #40252c; }
+  button:hover:not(:disabled) { filter: brightness(1.15); }
+}
+@media (prefers-reduced-motion: no-preference) { button { transition: filter .15s ease; } }

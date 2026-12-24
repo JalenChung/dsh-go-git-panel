@@ -1,40 +1,221 @@
 {
   "name": "dsh-go-git-panel",
   "version": "0.3.1",
-  "title": { "zh": "Git 提交图", "en": "Git commit graph" },
+  "title": {
+    "zh": "git-panel",
+    "en": "git-panel"
+  },
   "summary": {
-    "zh": "查看真实 Git 提交图，点按提交查看差异。",
-    "en": "View a real Git commit graph and tap a commit to inspect its diff."
+    "zh": "一款专门为dsh-go开发的git图形化工具面板插件。可以查看diff、操作分支、拉取推送，同步远端等git操作",
+    "en": "A git graphical tool panel plugin specifically developed for dsh-go. You can view diff, operate branches, pull push, synchronize remote and other git operations"
   },
   "category": "tools",
-  "tags": ["android"],
-  "keywords": ["dsh", "git", "commit-graph"],
+  "tags": [
+    "web-search",
+    "android"
+  ],
+  "keywords": [
+    "dsh",
+    "dsh-go",
+    "git",
+    "git-panel",
+    "plugin"
+  ],
   "screenshots": [],
   "homepage": "https://github.com/JalenChung/dsh-go-git-panel",
+  
   "type": "module",
   "main": "lib/index.js",
-  "description": "dsh-go 原生 Git 提交图与提交差异。",
+  "description": "一款专门为dsh-go开发的git图形化工具面板插件。可以查看diff、操作分支、拉取推送，同步远端等git操作",
   "license": "MIT",
   "author": "ggm (JalenChung)",
-  "files": ["lib", "cordis.patch.yml", "README.md", "README.en.md", "LICENSE"],
-  "dsh": { "bundle": { "patch": "./cordis.patch.yml" } },
-  "engines": { "dsh": ">=0.2.1-rc.2 <0.3.0-0 || >=0.3.0-alpha.1 <0.4.0-0" },
+  "files": [
+    "lib",
+    "scripts",
+    "canvas",
+    "canvas-data",
+    "canvas-param",
+    "canvas-param-graph",
+    "canvas-param-data",
+    "canvas-draw",
+    "canvas-param-graph-lite",
+    "canvas-param-size",
+    "canvas-param-multi",
+    "canvas-param-json",
+    "canvas-single-param-graph",
+    "canvas-base64-json",
+    "canvas-base64-graph",
+    "canvas-probe-json",
+    "canvas-probe-graph",
+    "canvas-text-probe",
+    "canvas-draw-primitives",
+    "canvas-size-draw",
+    "canvas-text-draw",
+    "canvas-line-draw",
+    "canvas-circle-line",
+    "canvas-circle-text",
+    "canvas-click-draw",
+    "canvas-inline-graph",
+    "cordis.patch.yml",
+    "README.md",
+    "README.en.md",
+    "LICENSE"
+  ],
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
+  },
+  "engines": {
+    "dsh": ">=0.2.1-rc.2 <0.3.0-0 || >=0.3.0-alpha.1 <0.4.0-0"
+  },
   "dshGo": {
     "v": 1,
-    "title": { "zh": "Git 提交图", "en": "Git commit graph" },
+    "title": {
+      "zh": "Git Panel",
+      "en": "Git Panel"
+    },
     "icon": "fork",
+    "wants": [
+      "clipboard"
+    ],
+    "capabilities": [
+      "hooks",
+      "canvas"
+    ],
     "contributes": {
-      "composer.tools": [{
-        "id": "open-repo",
-        "label": { "zh": "Git 提交图", "en": "Graph" },
-        "icon": "fork",
-        "panel": "home"
-      }],
+      "composer.strip": [
+        {
+          "id": "status-strip",
+          "icon": "fork",
+          "panel": "home"
+        }
+      ],
+      "composer.tools": [
+        {
+          "id": "open-repo",
+          "label": {
+            "zh": "Git 面板",
+            "en": "Git"
+          },
+          "icon": "fork",
+          "panel": "home"
+        },
+        {
+          "id": "open-changes",
+          "label": {
+            "zh": "Changes",
+            "en": "Changes"
+          },
+          "icon": "diff",
+          "panel": "changes"
+        }
+      ],
+      "composer.commands": [
+        {
+          "id": "token-cmd",
+          "name": "git-token",
+          "label": {
+            "zh": "存 Token",
+            "en": "Save Token"
+          },
+          "description": {
+            "zh": "从剪贴板保存 Git HTTPS Token",
+            "en": "Save a Git HTTPS token from the clipboard"
+          },
+          "icon": "save"
+        },
+        {
+          "id": "graph-cmd",
+          "name": "git-graph",
+          "label": {
+            "zh": "HTML 提交图",
+            "en": "HTML graph"
+          },
+          "description": {
+            "zh": "在对话中生成真实 Git 历史的 HTML/Canvas 小应用，不生成 PNG",
+            "en": "Generate a real Git history HTML/Canvas mini app in chat without PNG"
+          },
+          "icon": "chart"
+        }
+      ],
       "panels": [
-        { "id": "home", "title": { "zh": "Git 提交图", "en": "Git commit graph" }, "icon": "fork", "placement": ["session.tab", "features", "chat.panel", "plugin"] },
-        { "id": "diff", "title": { "zh": "提交差异", "en": "Commit diff" }, "icon": "diff", "placement": ["plugin"] }
+        {
+          "id": "home",
+          "title": {
+            "zh": "Git 面板",
+            "en": "Git Panel"
+          },
+          "icon": "fork",
+          "placement": [
+            "session.tab",
+            "features",
+            "chat.panel",
+            "plugin"
+          ]
+        },
+        {
+          "id": "branches",
+          "title": {
+            "zh": "仓库设置",
+            "en": "Repo settings"
+          },
+          "icon": "wrench",
+          "placement": [
+            "plugin"
+          ]
+        },
+        {
+          "id": "changes",
+          "title": {
+            "zh": "Changes",
+            "en": "Changes"
+          },
+          "icon": "diff",
+          "placement": [
+            "plugin"
+          ]
+        },
+        {
+          "id": "diff",
+          "title": {
+            "zh": "差异",
+            "en": "Diff"
+          },
+          "icon": "diff",
+          "placement": [
+            "plugin"
+          ]
+        }
+      ],
+      "canvases": [
+        {
+          "id": "click-draw-check",
+          "title": {
+            "zh": "点击绘制自检",
+            "en": "Click-to-draw check"
+          },
+          "icon": "puzzle",
+          "root": "canvas-click-draw",
+          "entry": "index.html",
+          "placement": ["features", "plugin"]
+        },
+        {
+          "id": "inline-graph",
+          "title": {
+            "zh": "满宽提交图",
+            "en": "Full-width commit graph"
+          },
+          "icon": "chart",
+          "root": "canvas-inline-graph",
+          "entry": "index.html",
+          "fallbackPanel": "home",
+          "placement": ["features", "plugin"]
+        }
       ]
     }
   },
-  "dependencies": { "fontkit": "^3.1.1" }
+  "dependencies": {
+    "fontkit": "^3.1.1"
+  }
 }

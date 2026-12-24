@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#f5f6f8">
+  <title>提交图 · Commit graph</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="toolbar">
+    <div class="heading">
+      <button id="home" class="back" type="button" aria-label="返回 Git 面板">←</button>
+      <div><h1 id="page-title">提交图</h1><p id="repo-name" class="repo">Git Panel</p></div>
+      <button id="refresh" class="refresh" type="button">刷新</button>
+    </div>
+    <div class="filters" role="group" aria-label="范围">
+      <button id="scope-all" type="button" aria-pressed="true">全部分支</button>
+      <button id="scope-branch" type="button" aria-pressed="false">当前分支</button>
+      <span id="count" class="count"></span>
+    </div>
+    <p id="branch" class="branch"></p>
+  </header>
+  <main>
+    <div id="error" class="error" role="alert" hidden></div>
+    <p id="status" class="status" role="status" aria-live="polite">正在等待仓库数据…</p>
+    <section id="graph-scroll" class="graph-scroll" aria-label="提交列表" tabindex="0">
+      <div id="graph-board" class="graph-board" hidden>
+        <canvas id="graph-canvas" aria-hidden="true"></canvas>
+        <ol id="commit-list" class="commit-list" aria-label="提交记录"></ol>
+      </div>
+    </section>
+    <div class="footer">
+      <button id="more" class="more" type="button" hidden>加载更多</button>
+      <p id="end" class="end" hidden></p>
+    </div>
+  </main>
+  <noscript>需要启用 JavaScript 才能显示提交图。JavaScript is required to display the graph.</noscript>
+  <script src="host.js"></script>
+  <script src="graph.js"></script>
+</body>
+</html>
