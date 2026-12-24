@@ -4,6 +4,7 @@ import os from 'node:os'
 import path from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { NativeCore } from '/opt/dsh-go/dsh-go-bridge/lib/native/core.js'
+import { createInlineCanvasDataHandler } from '../lib/index.js'
 import { effectiveLimits } from '/opt/dsh-go/dsh-go-bridge/lib/native/limits.js'
 import { CanvasRoute } from '/opt/dsh-go/dsh-go-bridge/lib/native/canvas-route.js'
 
@@ -29,7 +30,7 @@ async function get(id, file) {
 }
 try {
   scoped.canvas('click-draw-check', {})
-  scoped.canvas('probe-graph', {})
+  scoped.canvas('inline-graph', { data: createInlineCanvasDataHandler(), actions: {} })
   const manifest = await get('click-draw-check', '_manifest')
   assert.equal(manifest.status, 200)
   assert.deepEqual(JSON.parse(manifest.body).files.map(f => f.path).sort(), ['app.js', 'index.html'])
@@ -40,26 +41,26 @@ try {
   assert(!html.body.toString().includes('defer'))
   assert(html.body.toString().includes('<canvas'))
   const row = core.contributions({ versions: [1], app: '2.2.0', locale: 'zh-CN', features: ['canvas', 'hooks'], key: 'isolated-test' }).plugins.find(p => p.pkg === 'dsh-go-git-panel')
-  assert.equal(row.contributes.canvases.find(c => c.id === 'probe-graph').live, false)
-  assert.equal(row.contributes.canvases.find(c => c.id === 'probe-graph').title, '无缩放提交图')
+  assert.equal(row.contributes.canvases.find(c => c.id === 'inline-graph').live, true)
+  assert.equal(row.contributes.canvases.find(c => c.id === 'inline-graph').title, '满宽提交图')
   assert(!row.issues.some(i => i.code === 'undeclared'))
   assert.equal(row.contributes.canvases.find(c => c.id === 'click-draw-check').live, false)
   assert.equal(row.contributes.canvases.find(c => c.id === 'click-draw-check').title, '点击绘制自检')
-  const dataHtml = await get('probe-graph', 'index.html')
+  const dataHtml = await get('inline-graph', 'index.html')
   assert.equal(dataHtml.status, 200)
-  assert(dataHtml.body.toString().includes('<canvas'))
-  assert(dataHtml.body.toString().includes('绘制提交图'))
-  const dataManifest = await get('probe-graph', '_manifest')
-  assert.deepEqual(JSON.parse(dataManifest.body).files.map(f => f.path).sort(), ['app.js', 'index.html'])
-  const dataJs = await get('probe-graph', 'app.js')
+  assert(dataHtml.body.toString().includes('<div id="images"'))
+  assert(dataHtml.body.toString().includes('满宽提交图'))
+  const dataManifest = await get('inline-graph', '_manifest')
+  assert.deepEqual(JSON.parse(dataManifest.body).files.map(f => f.path).sort(), ['host.js', 'index.html', 'inline.js', 'style.css'])
+  const dataJs = await get('inline-graph', 'inline.js')
   assert.equal(dataJs.status, 200)
   assert.equal(dataJs.headers['content-type'], 'text/javascript; charset=utf-8')
-  assert(dataJs.body.toString().includes('host.ready()'))
-  assert(dataJs.body.toString().indexOf('host.onInit') < dataJs.body.toString().indexOf('host.ready()'))
-  assert.equal(dataJs.body.toString(), fs.readFileSync(path.join(dir, 'canvas-probe-graph/app.js'), 'utf8'))
-  assert(!dataJs.body.toString().includes('queueMicrotask'))
-  assert(dataJs.body.toString().includes("addEventListener('click', draw)"))
-  assert(!dataJs.body.toString().includes('replaceChildren'))
+  assert(dataJs.body.toString().includes('canvas.commit.open'))
+  assert(dataJs.body.toString().includes('commit-image'))
+  assert.equal(dataJs.body.toString(), fs.readFileSync(path.join(dir, 'canvas-inline-graph/inline.js'), 'utf8'))
+  assert(!dataJs.body.toString().includes('innerHTML'))
+  assert(dataJs.body.toString().includes("dispatch('canvas.commit.open'") || dataJs.body.toString().includes("dispatch('canvas.commit.open',"))
+  assert(dataJs.body.toString().includes('replaceChildren'))
   assert(!dataJs.body.toString().includes('setTransform'))
   const js = await get('click-draw-check', 'app.js')
   assert.equal(js.status, 200)

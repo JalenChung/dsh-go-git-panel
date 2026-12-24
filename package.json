@@ -55,6 +55,7 @@
     "canvas-circle-line",
     "canvas-circle-text",
     "canvas-click-draw",
+    "canvas-inline-graph",
     "cordis.patch.yml",
     "README.md",
     "README.en.md",
@@ -200,14 +201,15 @@
           "placement": ["features", "plugin"]
         },
         {
-          "id": "probe-graph",
+          "id": "inline-graph",
           "title": {
-            "zh": "无缩放提交图",
-            "en": "Unscaled commit graph"
+            "zh": "满宽提交图",
+            "en": "Full-width commit graph"
           },
           "icon": "chart",
-          "root": "canvas-probe-graph",
+          "root": "canvas-inline-graph",
           "entry": "index.html",
+          "fallbackPanel": "home",
           "placement": ["features", "plugin"]
         }
       ]

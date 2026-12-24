@@ -4,10 +4,9 @@ import os from 'node:os'
 import path from 'node:path'
 import { execFileSync } from 'node:child_process'
 import { canvasRepositoryData, CANVAS_LIMIT } from '../lib/canvas-data.js'
-import { apply, buildCanvasData, createGitCanvasDataHandler } from '../lib/index.js'
+import { apply, buildCanvasData, createGitCanvasDataHandler, createInlineCanvasDataHandler, buildInlineCanvasData } from '../lib/index.js'
 import { ui } from '../lib/state.js'
 import { decodeParamSnapshot } from '../lib/param-graph.js'
-import { decodeProbeParamSnapshot } from '../lib/probe-param-graph.js'
 
 const kit = path.join(process.env.DSH_HOME ?? path.join(os.homedir(), '.dsh'), 'skills/dsh-go-plugin/kit/lib')
 const { parseManifest } = await import(path.join(kit, 'bridge/manifest.js'))
@@ -67,6 +66,16 @@ try {
   cancelGitFeed()
   cancelGitFeed = createGitCanvasDataHandler()(scope, data => { gitFeedData = data }, { locale: 'zh-CN' })
   assert.equal(gitFeedData.scope, 'branch')
+  const inlineData = buildInlineCanvasData(scope)
+  assert.equal(inlineData.version, 1)
+  assert.equal(inlineData.shown, 4)
+  assert(inlineData.commits.every(c => c.src.startsWith('data:image/png;base64,') && c.hash && c.alt))
+  assert(Buffer.byteLength(JSON.stringify(inlineData)) <= 32768)
+  let inlineFeedData
+  cancelGitFeed()
+  cancelGitFeed = createInlineCanvasDataHandler()(scope, data => { inlineFeedData = data }, { locale: 'zh-CN' })
+  assert.equal(inlineFeedData.shown, 4)
+  assert.equal(inlineFeedData.commits[0].hash, inlineData.commits[0].hash)
   const hash = buildCanvasData(scope).commits[0].short
   const opened = await host.invoke('home', { scope, action: 'canvas.commit.open', value: { hash } })
   assert.deepEqual(opened.effects, [{ type: 'open', page: 'panel:diff' }])
@@ -74,12 +83,12 @@ try {
   assert.equal(ui(other).diff, null)
   const home = await host.view('home', { scope })
   const graphButtons = home.view.children.find(n => n.type === 'actions' && Array.isArray(n.items) && n.items.some(i => i.label === '点击绘制自检'))
-  assert.deepEqual(graphButtons.items.map(i => i.action), ['canvas-click-draw.check', 'canvas-probe-graph.open'])
+  assert.deepEqual(graphButtons.items.map(i => i.action), ['canvas-click-draw.check', 'inline-graph.open'])
   const clickEffect = await host.invoke('home', { scope, action: 'canvas-click-draw.check' })
   assert.deepEqual(clickEffect.effects, [{ type: 'open', page: 'canvas:click-draw-check' }])
-  const graphEffect = await host.invoke('home', { scope, action: 'canvas-probe-graph.open' })
-  assert.equal(graphEffect.effects[0].page, 'canvas:probe-graph')
-  assert.equal(decodeProbeParamSnapshot(graphEffect.effects[0].params).commits.length, 2)
+  const graphEffect = await host.invoke('home', { scope, action: 'inline-graph.open' })
+  assert.equal(graphEffect.effects[0].page, 'canvas:inline-graph')
+  assert.equal(graphEffect.effects[0].params, undefined)
   const ask = await host.invoke('home', { scope, action: 'html-graph.ask' })
   assert(ask.effects.find(e => e.type === 'insert').text.includes(repo))
   assert(ask.effects.find(e => e.type === 'insert').text.includes('scripts/export-commit-graph.mjs'))
@@ -100,8 +109,10 @@ try {
   for (const features of [['canvas'], []]) {
     const row = host.contributions({ features })
     assert.equal(row.contributes.canvases[0].ready, features.includes('canvas'))
-    assert.equal(row.contributes.canvases[1].ready, features.includes('canvas'))
-    assert.equal(row.contributes.canvases[1].id, 'probe-graph')
+    assert.equal(row.contributes.canvases[1].ready, true)
+    assert.equal(row.contributes.canvases[1].live, true)
+    assert.equal(row.contributes.canvases[1].fallbackPanel, 'home')
+    assert.equal(row.contributes.canvases[1].id, 'inline-graph')
     assert.equal(row.contributes.canvases[0].id, 'click-draw-check')
     if (features.includes('canvas')) assert(!row.issues.some(i => i.code === 'undeclared'))
   }
