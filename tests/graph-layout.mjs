@@ -70,6 +70,7 @@ try {
   for (const item of list.items) {
     assert(item.title)
     assert(!item.title.endsWith('…'), 'first line has no overflow ellipsis')
+    assert(item.title.length <= 14, 'first line fits the native list title area')
     assert(item.subtitle)
     assert.equal(item.action.id, 'commit.open')
     assert(item.subtitle.length > 0)
