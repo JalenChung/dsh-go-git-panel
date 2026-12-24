@@ -6,6 +6,7 @@ import { execFileSync } from 'node:child_process'
 import { apply } from '../lib/index.js'
 import { ui } from '../lib/state.js'
 import { parseCommits, renderGraphBlocks, renderInlineGraphItems, IMG_H, BLOCK_ROWS, ROW_H } from '../lib/graph.js'
+import { commitTextItem } from '../lib/data.js'
 
 const kit = path.join(process.env.DSH_HOME ?? path.join(os.homedir(), '.dsh'), 'skills/dsh-go-plugin/kit/lib')
 const { createTestHost } = await import(path.join(kit, 'testing.js'))
@@ -38,7 +39,7 @@ try {
   const withOtherAuthors = renderGraphBlocks(otherAuthors)
   assert.notDeepEqual(a.images, withOtherAuthors.images, 'author and short hash are drawn below the date')
   const otherShorts = commits.map(c => ({ ...c, short: 'fffffff' }))
-  assert.notDeepEqual(a.images, renderGraphBlocks(otherShorts).images, 'short hash is part of the image')
+  assert.deepEqual(a.images, renderGraphBlocks(otherShorts).images, 'short hash is not shown in the image')
   assert.equal(a.images.length, b.images.length)
   const size = pngSize(a.images[0])
   assert.equal(size.height, IMG_H * 3)
@@ -68,11 +69,16 @@ try {
   assert.equal(list.items.length, 3)
   for (const item of list.items) {
     assert(item.title)
+    assert(!item.title.endsWith('…'), 'first line has no overflow ellipsis')
     assert(item.subtitle)
     assert.equal(item.action.id, 'commit.open')
     assert(item.subtitle.length > 0)
     if (item.subtitle.length > 8) assert(item.subtitle.endsWith('…'))
   }
+  const longWord = commitTextItem({ subject: 'supercalifragilisticexpialidociouswithoutspacesandverylongremainingwords', short: 'abcdef0' })
+  assert(longWord.title)
+  assert(!longWord.title.endsWith('…'), 'long first line has no ellipsis')
+  assert(longWord.subtitle.endsWith('…'), 'remaining text overflows on the second line')
   assert(split.graphCaption.includes('两行') || split.graphCaption.includes('two-line'))
   assert(!split.graphActions.some(a => a.action === 'inline-graph.open'), 'main branch entry no longer opens the full-width canvas')
 
