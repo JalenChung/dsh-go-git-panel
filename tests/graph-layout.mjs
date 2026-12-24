@@ -87,7 +87,7 @@ try {
     assert(inline.items.every(i => i.action.id === 'commit.open'))
     assert(split.graphCaption.includes('图宽按泳道') || split.graphCaption.includes('lane count'))
   }
-  assert(split.graphActions.some(a => a.action === 'graph.layout' && a.label === '窄侧栏图'))
+  assert(split.graphActions.some(a => a.action === 'graph.layout' && a.label === '满宽图文'))
 
   const switched = await host.invoke('home', { scope, action: 'graph.layout' })
   assert(switched.effects.some(e => e.type === 'refresh' && e.id === 'home'))
@@ -102,6 +102,7 @@ try {
   assert.equal(compact.blocks[0].aspect, 2)
   assert(compact.blocks[0].items.every(i => i.action.id === 'commit.open' && i.src.startsWith('data:image/png;base64,')))
   assert.equal(compact.blocks[0].items.length, 4)
+  assert.equal(compact.blocks[0].columns, 1)
   assert(compact.graphActions.some(a => a.action === 'graph.layout' && a.label === '普通图文'))
   const view = await host.view('home', scope)
   assert.deepEqual((view.issues ?? []).filter(i => i.severity === 'error'), [])
