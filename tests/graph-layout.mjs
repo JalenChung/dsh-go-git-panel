@@ -63,16 +63,15 @@ try {
   assert(row, 'main branch uses left graph and right text')
   assert.deepEqual(row.style.columns, [1, 1])
   assert.equal(row.children[0].type, 'image')
-  assert.equal(row.children[1].type, 'stack')
-  const cards = row.children[1].children
-  assert.equal(cards.length, 3)
-  for (const card of cards) {
-    assert.equal(card.type, 'list')
-    assert(card.items[0].title)
-    assert(card.items[0].subtitle)
-    assert.equal(card.items[0].action.id, 'commit.open')
-    assert(card.items[0].subtitle.length > 0)
-    if (card.items[0].subtitle.length > 8) assert(card.items[0].subtitle.endsWith('…'))
+  assert.equal(row.children[1].type, 'list')
+  const list = row.children[1]
+  assert.equal(list.items.length, 3)
+  for (const item of list.items) {
+    assert(item.title)
+    assert(item.subtitle)
+    assert.equal(item.action.id, 'commit.open')
+    assert(item.subtitle.length > 0)
+    if (item.subtitle.length > 8) assert(item.subtitle.endsWith('…'))
   }
   assert(split.graphCaption.includes('两行') || split.graphCaption.includes('two-line'))
   assert(!split.graphActions.some(a => a.action === 'inline-graph.open'), 'main branch entry no longer opens the full-width canvas')
