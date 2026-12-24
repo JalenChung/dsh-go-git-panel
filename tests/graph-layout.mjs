@@ -72,6 +72,7 @@ try {
     assert(card.items[0].subtitle)
     assert.equal(card.items[0].action.id, 'commit.open')
     assert(card.items[0].subtitle.length > 0)
+    if (card.items[0].subtitle.length > 8) assert(card.items[0].subtitle.endsWith('…'))
   }
   assert(split.graphCaption.includes('两行') || split.graphCaption.includes('two-line'))
   assert(!split.graphActions.some(a => a.action === 'inline-graph.open'), 'main branch entry no longer opens the full-width canvas')
