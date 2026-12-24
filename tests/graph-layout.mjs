@@ -65,7 +65,8 @@ try {
   const split = feed.data
   feed.stop()
   const graphBlocks = split.blocks.filter(b => b.type === 'row')
-  assert(graphBlocks.length >= 1 || split.blocks.some(b => b.type === 'gallery'))
+  const inlineStacks = split.blocks.filter(b => b.type === 'stack' && b.children?.some(c => c.type === 'image'))
+  assert(graphBlocks.length >= 1 || inlineStacks.length >= 1)
   if (graphBlocks.length) {
     const first = graphBlocks[0]
     assert(first.style.columns.every(n => Number.isInteger(n) && n >= 1 && n <= 12))
@@ -81,11 +82,18 @@ try {
     assert(list.items.every(i => i.action.id === 'commit.open'))
     assert(list.items.every(i => i.trailing), 'short hash uses the trailing area')
   } else {
-    const inline = split.blocks.find(b => b.type === 'gallery')
-    assert(inline && inline.items.length >= 1)
-    assert.equal(inline.columns, 1)
-    assert(inline.items.every(i => i.action.id === 'commit.open'))
-    assert(split.graphCaption.includes('图宽按泳道') || split.graphCaption.includes('lane count'))
+    const inline = inlineStacks[0]
+    assert.equal(inline.children.length, 8)
+    for (let i = 0; i < 4; i++) {
+      const image = inline.children[i * 2]
+      const list = inline.children[i * 2 + 1]
+      assert.equal(image.type, 'image')
+      assert.equal(image.aspect, 2)
+      assert(image.src.startsWith('data:image/png;base64,'))
+      assert.equal(list.type, 'list')
+      assert(list.items.every(item => item.action.id === 'commit.open'))
+    }
+    assert(split.graphCaption.includes('满宽') || split.graphCaption.includes('Full-width'))
   }
   assert(split.graphActions.some(a => a.action === 'graph.layout' && a.label === '满宽图文'))
 
@@ -97,12 +105,17 @@ try {
   const compact = feed.data
   feed.stop()
   assert(compact.blocks.length >= 1)
-  assert.equal(compact.blocks[0].type, 'gallery')
-  assert.equal(compact.blocks[0].columns, 1)
-  assert.equal(compact.blocks[0].aspect, 2)
-  assert(compact.blocks[0].items.every(i => i.action.id === 'commit.open' && i.src.startsWith('data:image/png;base64,')))
-  assert.equal(compact.blocks[0].items.length, 4)
-  assert.equal(compact.blocks[0].columns, 1)
+  assert.equal(compact.blocks[0].type, 'stack')
+  assert.equal(compact.blocks[0].children.length, 8)
+  for (let i = 0; i < 4; i++) {
+    const image = compact.blocks[0].children[i * 2]
+    const list = compact.blocks[0].children[i * 2 + 1]
+    assert.equal(image.type, 'image')
+    assert.equal(image.aspect, 2)
+    assert(image.src.startsWith('data:image/png;base64,'))
+    assert.equal(list.type, 'list')
+    assert(list.items.every(item => item.action.id === 'commit.open'))
+  }
   assert(compact.graphActions.some(a => a.action === 'graph.layout' && a.label === '普通图文'))
   const view = await host.view('home', scope)
   assert.deepEqual((view.issues ?? []).filter(i => i.severity === 'error'), [])
