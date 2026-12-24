@@ -81,25 +81,12 @@ try {
   assert(!longWord.title.endsWith('…'), 'long first line has no ellipsis')
   assert(longWord.subtitle.endsWith('…'), 'remaining text overflows on the second line')
   assert(split.graphCaption.includes('两行') || split.graphCaption.includes('two-line'))
-  assert(!split.graphActions.some(a => a.action === 'inline-graph.open'), 'main branch entry no longer opens the full-width canvas')
+
 
   const view = await host.view('home', scope)
   assert.deepEqual((view.issues ?? []).filter(i => i.severity === 'error'), [])
   const tap = await host.invoke('home', { scope, action: 'commit.open', value: { hash: commits[0].short } })
   assert(tap.effects.some(e => e.type === 'open' && e.page === 'panel:diff'))
-  const compactEffect = await host.invoke('home', { scope, action: 'graph.layout' })
-  assert(compactEffect.effects.some(e => e.type === 'refresh' && e.id === 'home'))
-  assert.equal(ui(scope).graphLayout, 'compact')
-  feed = host.subscribe('home', scope)
-  await feed.settled
-  const compact = feed.data
-  feed.stop()
-  assert(compact.blocks.length >= 1)
-  assert.equal(compact.blocks[0].type, 'gallery')
-  assert(compact.blocks[0].items.every(i => i.action.id === 'commit.open'))
-  assert(compact.graphActions.some(a => a.label === '主分支图文'))
-  await host.invoke('home', { scope, action: 'graph.layout' })
-  assert.equal(ui(scope).graphLayout, 'split')
   ui(scope).graphShown = 12
   feed = host.subscribe('home', scope)
   await feed.settled

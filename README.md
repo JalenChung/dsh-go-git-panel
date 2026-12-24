@@ -38,7 +38,7 @@ dsh plugin --profile web add /sdcard/projects/dsh-go-git-panel
 
 首页「提交图」标题旁的「HTML 提交图」或 `/git-graph` 可把生成指令放进输入框。发送后，AI 读取真实 Git 历史并在对话里回复 `dsh-app` 小应用：用 Canvas 画泳道与合并曲线，不生成 PNG，支持切换范围、加载更多和点提交看详情。
 
-这是静态快照，不在小应用里执行 Git 操作。生成命令与验收边界见 [HTML 提交图说明](docs/html-graph.md)。此实验位于 `experiment/commit-graph` 分支，不代表已发布版本。原生图片提交图的新图文布局见 [提交图新布局](docs/commit-graph-layout.md)。
+原生图片提交图的布局见 [提交图说明](docs/commit-graph-layout.md)。
 
 ## 页面与操作
 

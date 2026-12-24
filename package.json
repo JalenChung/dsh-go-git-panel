@@ -23,7 +23,6 @@
   ],
   "screenshots": [],
   "homepage": "https://github.com/JalenChung/dsh-go-git-panel",
-  
   "type": "module",
   "main": "lib/index.js",
   "description": "一款专门为dsh-go开发的git图形化工具面板插件。可以查看diff、操作分支、拉取推送，同步远端等git操作",
@@ -32,30 +31,6 @@
   "files": [
     "lib",
     "scripts",
-    "canvas",
-    "canvas-data",
-    "canvas-param",
-    "canvas-param-graph",
-    "canvas-param-data",
-    "canvas-draw",
-    "canvas-param-graph-lite",
-    "canvas-param-size",
-    "canvas-param-multi",
-    "canvas-param-json",
-    "canvas-single-param-graph",
-    "canvas-base64-json",
-    "canvas-base64-graph",
-    "canvas-probe-json",
-    "canvas-probe-graph",
-    "canvas-text-probe",
-    "canvas-draw-primitives",
-    "canvas-size-draw",
-    "canvas-text-draw",
-    "canvas-line-draw",
-    "canvas-circle-line",
-    "canvas-circle-text",
-    "canvas-click-draw",
-    "canvas-inline-graph",
     "cordis.patch.yml",
     "README.md",
     "README.en.md",
@@ -80,8 +55,7 @@
       "clipboard"
     ],
     "capabilities": [
-      "hooks",
-      "canvas"
+      "hooks"
     ],
     "contributes": {
       "composer.strip": [
@@ -124,19 +98,6 @@
             "en": "Save a Git HTTPS token from the clipboard"
           },
           "icon": "save"
-        },
-        {
-          "id": "graph-cmd",
-          "name": "git-graph",
-          "label": {
-            "zh": "HTML 提交图",
-            "en": "HTML graph"
-          },
-          "description": {
-            "zh": "在对话中生成真实 Git 历史的 HTML/Canvas 小应用，不生成 PNG",
-            "en": "Generate a real Git history HTML/Canvas mini app in chat without PNG"
-          },
-          "icon": "chart"
         }
       ],
       "panels": [
@@ -186,31 +147,6 @@
           "placement": [
             "plugin"
           ]
-        }
-      ],
-      "canvases": [
-        {
-          "id": "click-draw-check",
-          "title": {
-            "zh": "点击绘制自检",
-            "en": "Click-to-draw check"
-          },
-          "icon": "puzzle",
-          "root": "canvas-click-draw",
-          "entry": "index.html",
-          "placement": ["features", "plugin"]
-        },
-        {
-          "id": "inline-graph",
-          "title": {
-            "zh": "满宽提交图",
-            "en": "Full-width commit graph"
-          },
-          "icon": "chart",
-          "root": "canvas-inline-graph",
-          "entry": "index.html",
-          "fallbackPanel": "home",
-          "placement": ["features", "plugin"]
         }
       ]
     }
