@@ -19,9 +19,17 @@ try {
   ui(scope).manualRepo = repo
   const host = createTestHost({ dir: root, caps: { app: '2.2.0', features: ['hooks', 'open-params'] } })
   apply(host.ctx)
+
+  // 冷启动：先创建视图，再让数据到达。
+  assert(ui(scope).graphHasMore !== true)
+  const firstView = await host.view('home', scope)
+  assert(JSON.stringify(firstView.view).includes('data.graphMoreItems'), 'view uses a data-driven load-more binding')
   const feed = host.subscribe('home', scope)
   await feed.settled
+  assert.equal(feed.data.graphMoreItems.length, 1, 'first data arrival includes the load-more action')
+  assert.equal(feed.data.graphMoreItems[0].action, 'graph.more')
   assert(feed.data.graphCount.includes('已显示 5 条'))
+
   for (const expected of [10, 15]) {
     const result = await host.invoke('home', { scope, action: 'graph.more' })
     assert(result.effects.some(e => e.type === 'refresh' && e.id === 'home'))
@@ -34,8 +42,9 @@ try {
   await feed.settled
   assert(feed.data.graphCount.includes('已显示 16 条'))
   assert.equal(ui(scope).graphHasMore, false)
+  assert.equal(feed.data.graphMoreItems.length, 0, 'load-more binding clears when history ends')
   feed.stop(); host.dispose()
-  console.log('PASS: repeated load more immediately pushes new graph data')
+  console.log('PASS: cold start shows load more and repeated loading pushes new data immediately')
 } finally {
   assert(path.resolve(tmp).startsWith(path.resolve(os.tmpdir()) + '/git-panel-load-more-'))
   fs.rmSync(tmp, { recursive: true, force: true })
