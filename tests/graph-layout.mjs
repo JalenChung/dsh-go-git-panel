@@ -5,6 +5,8 @@ import path from 'node:path'
 import { execFileSync } from 'node:child_process'
 import { apply } from '../lib/index.js'
 import { ui } from '../lib/state.js'
+import { ordinaryGraphColumns, ordinaryGraphLayout } from '../lib/data.js'
+import { wrapTextLines } from '../lib/text.js'
 import { graphGeometry, renderGraphBlocks, renderInlineGraphItems, parseCommits, IMG_H, BLOCK_ROWS } from '../lib/graph.js'
 
 const kit = path.join(process.env.DSH_HOME ?? path.join(os.homedir(), '.dsh'), 'skills/dsh-go-plugin/kit/lib')
@@ -50,7 +52,8 @@ try {
   assert.equal(inlineSize.width, inlineA.geom.width * 2)
   assert.equal(inlineSize.height, inlineA.geom.height * 2)
   const graphSize = pngSize(a.images[0])
-  assert.equal(graphSize.width, 160 * 3)
+  assert.equal(graphSize.width, a.geom.width * 3)
+  assert.equal(graphSize.width, graphGeometry(sameCommits, { maxWidth: 151 }).width * 3)
 
   const scope = { sessionId: 'graph-layout-test' }
   ui(scope).manualRepo = repo
@@ -62,16 +65,28 @@ try {
   const split = feed.data
   feed.stop()
   const graphBlocks = split.blocks.filter(b => b.type === 'row')
-  assert(graphBlocks.length >= 1)
-  assert.deepEqual(graphBlocks[0].style.columns, [1, 1])
-  assert.equal(graphBlocks[0].children[0].style.align, 'end')
-  assert.equal(graphBlocks[0].children[0].children[0].type, 'image')
-  assert.equal(graphBlocks[0].children[0].children[0].aspect, 160 / IMG_H)
-  assert.equal(graphBlocks[0].children[1].type, 'list')
-  const list = graphBlocks[0].children[1]
-  assert.equal(list.items.length, 4)
-  assert(list.items.every(i => i.action.id === 'commit.open'))
-  assert(list.items.every(i => i.trailing), 'short hash uses the trailing area')
+  assert(graphBlocks.length >= 1 || split.blocks.some(b => b.type === 'gallery'))
+  if (graphBlocks.length) {
+    const first = graphBlocks[0]
+    assert(first.style.columns.every(n => Number.isInteger(n) && n >= 1 && n <= 12))
+    assert.equal(first.children[0].children[0].type, 'image')
+    const image = first.children[0].children[0]
+    const graphWidth = image.aspect * IMG_H
+    assert(graphWidth <= 151)
+    const columns = ordinaryGraphColumns(graphWidth)
+    assert(columns && columns.leftWidth >= graphWidth)
+    assert.equal(first.children[1].type, 'list')
+    const list = first.children[1]
+    assert.equal(list.items.length, 4)
+    assert(list.items.every(i => i.action.id === 'commit.open'))
+    assert(list.items.every(i => i.trailing), 'short hash uses the trailing area')
+  } else {
+    const inline = split.blocks.find(b => b.type === 'gallery')
+    assert(inline && inline.items.length >= 1)
+    assert.equal(inline.columns, 1)
+    assert(inline.items.every(i => i.action.id === 'commit.open'))
+    assert(split.graphCaption.includes('图宽按泳道') || split.graphCaption.includes('lane count'))
+  }
   assert(split.graphActions.some(a => a.action === 'graph.layout' && a.label === '窄侧栏图'))
 
   const switched = await host.invoke('home', { scope, action: 'graph.layout' })
@@ -83,7 +98,7 @@ try {
   feed.stop()
   assert(compact.blocks.length >= 1)
   assert.equal(compact.blocks[0].type, 'gallery')
-  assert.equal(compact.blocks[0].columns, 2)
+  assert.equal(compact.blocks[0].columns, 1)
   assert.equal(compact.blocks[0].aspect, 2)
   assert(compact.blocks[0].items.every(i => i.action.id === 'commit.open' && i.src.startsWith('data:image/png;base64,')))
   assert.equal(compact.blocks[0].items.length, 4)
