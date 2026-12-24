@@ -23,7 +23,6 @@
   ],
   "screenshots": [],
   "homepage": "https://github.com/JalenChung/dsh-go-git-panel",
-  
   "type": "module",
   "main": "lib/index.js",
   "description": "一款专门为dsh-go开发的git图形化工具面板插件。可以查看diff、操作分支、拉取推送，同步远端等git操作",
