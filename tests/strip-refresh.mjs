@@ -64,7 +64,7 @@ try {
   sessionListener({ id: scope.sessionId }, { type: 'tool/call', data: { callId: 'shell-push', name: 'bash' } })
   sessionListener({ id: scope.sessionId }, { type: 'tool/result', data: { message: { source: { callId: 'shell-push' }, content: [{ type: 'text', text: 'ok' }] } } })
   assert(emitted.length > beforePush)
-  assert.match(emitted.at(-1), /∧0/)
+  assert.equal(emitted.at(-1), 'main · ✱0  ！0')
   const afterPush = emitted.length
   // The bridge may deliver a second completion asynchronously; do not duplicate it.
   events.get('agent.toolDone')({ scope: { ...scope, callId: 'shell-push' }, toolName: 'bash' })
@@ -83,7 +83,7 @@ try {
   assert.match(emitted.at(-1), /∨1/)
   git(repo, 'pull', '--no-rebase')
   events.get('turn.completed')({ scope, reason: 'completed' })
-  assert.match(emitted.at(-1), /∨0/)
+  assert.equal(emitted.at(-1), 'main · ✱0  ！0')
 
   // Plugin action completion refreshes the strip as well as the panel.
   fs.writeFileSync(path.join(repo, 'sample.txt'), 'panel change\n')
@@ -100,7 +100,7 @@ try {
   assert(pending.pending)
   await pending.result()
   assert(emitted.length > beforeDeferred)
-  assert.match(emitted.at(-1), /∧0/)
+  assert.equal(emitted.at(-1), 'main · ✱0  ！0')
 
   // Older hosts without the lifecycle hook still load and keep polling.
   globalThis.setInterval = () => 1
