@@ -51,6 +51,15 @@ try {
   assert.deepEqual(inlineA.items.map(i => i.src), inlineB.items.map(i => i.src), 'compact fallback remains a real graph')
   assert(inlineA.items.every(i => i.action.id === 'commit.open'))
 
+  // Hidden pagination context must draw real parent/fork lines without adding rows.
+  const visibleBlocks = renderGraphBlocks(sameCommits, { visibleCount: 3 })
+  const slicedBlocks = renderGraphBlocks(sameCommits.slice(0, 3))
+  assert.equal(visibleBlocks.images.length, 1)
+  assert.notDeepEqual(visibleBlocks.images, slicedBlocks.images, 'parent context changes the drawn graph, not just the visible row count')
+  const visibleInline = renderInlineGraphItems(sameCommits, { visibleCount: 3 })
+  assert.equal(visibleInline.items.length, 3)
+  assert(visibleInline.items.every(i => i.action.id === 'commit.open'))
+
   const scope = { sessionId: 'graph-layout-test' }
   ui(scope).manualRepo = repo
   ui(scope).graphShown = 3
