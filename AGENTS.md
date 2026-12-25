@@ -26,3 +26,15 @@
 - 修复方案（现已实施）：插件直接监听宿主 session/event，按 message.source.callId 对应工具名刷新，并保留会话隔离、去重及轮询兜底；不修改系统原生桥。后续用户现场确认见最新记录。
 - 后续已实施：新增 lib/refresh-events.js，直接关联宿主 tool/call 与 tool/result，兼容 message.source.callId；原生与桥完成事件按会话／调用 ID 去重。测试包含当前桥 HooksRuntime 与真实 DSH 结果格式，回归已通过。
 - 用户确认：14:40 反馈“我观察到是可以了”，作为修复后的真实 App 现场验证记录；0.3.1 仅包含该修复和文档更新。未抓取的新远端提交仍以已 fetch 的远端跟踪分支为准，其余未具完整调用栈的 Flutter 异常不因此宣称已解决。
+
+## 内置差异页跳转接口缺口（2026-12-25 核对）
+
+- 用户希望 Git Panel 的“看差异”直接进入 dsh-go 自带的差异页面，以复用原生文件切换、行号、换行与复制补丁能力。用户选择“先不改代码”，本节仅记录核查结果，当前插件仍使用自己的 `panel:diff`。
+- 当前 `lib/index.js` 中文件差异、提交差异和文件历史均返回 `{ open: 'panel:diff' }`；`package.json` 也声明了自己的 `diff` 面板。
+- dsh-go 的内置 `ChangeDiffPage` 确实可复用，但它要求 App 内部直接传入 `List<FileChange>`（含补丁、路径和统计），不是无参数页面。原生差异页实际用于聊天中的文件改动卡片与会话详情的“改动”页。
+- App 2.2.0（`v2.2.0-run.2`）和 2.3.3（`v2.3.3`）的 `native_effects.dart` 都只把 `UiSchema.pages` 与 `session` 视为合法 `open` 页面，白名单没有 `diff`，也没有接受补丁参数。`native_taps.dart` 遇到未知页面不会打开内置差异页。
+- 原生桥的 `open.params` 虽接受扁平标量，但 App 对 `session-detail` 只接受 `sessionId`、`tab`；`tab` 仅允许 `overview`、`progress`、`files`、`subagents`、`plugins`。其中 `files` 映射到普通 `WorkspaceFilesTab`，不是 `ChangesTab`；真正的“改动”页签没有可通过插件参数请求的名称。
+- 因此不能把 `{ open: 'diff' }` 或 `session-detail + tab: files` 当作可用方案：前者会被 App 丢弃，后者会跳错到普通文件列表。仅改插件也无法可靠直达会话的“文件改动”列表。
+- `diff.actions` 贡献只能在已经打开内置差异页之后增加动作，并把当前差异片段交给插件；它不是从插件主动打开差异页的入口。
+- 后续若要实现真正直达，需要 App 与插件配合：App 增加经过版本协商的内置差异打开能力，接收受预算限制的文件与补丁数据并复用 `ChangeDiffPage`；插件调用该能力，旧 App、无会话或不支持新能力时回退到现有 `panel:diff`。若只增加“会话改动”页签参数，也只能先打开改动列表，仍无法直接打开 Git Panel 选中的任意文件或提交差异。
+- 本次没有留下功能代码改动；错误实验已撤回。现有自动测试与插件检查通过，不能据此声称内置差异页跳转已实现。
