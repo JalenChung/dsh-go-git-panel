@@ -58,11 +58,12 @@ try {
 
   let s = snapshot()
   assert.deepEqual(s.variables, { changed: 0, ahead: 0, behind: 0, conflicts: 0 })
-  assert.equal(s.changes.quickText, '✱0  ∧0  ∨0  ！0')
-  assert.equal(s.home.changeSummary, '✱0  ∧0  ∨0  ！0')
-  assert.deepEqual(s.changes.quickSpans.filter((span) => /^\d+$/.test(span.text)).map((span) => Number(span.text)), [0, 0, 0, 0])
+  assert.equal(s.changes.quickText, '✱0  ！0')
+  assert.equal(s.home.changeSummary, '✱0  ！0')
+  assert.deepEqual(s.changes.quickSpans.filter((span) => /^\d+$/.test(span.text)).map((span) => Number(span.text)), [0, 0])
+  assert(!s.changes.quickSpans.some((span) => span.text === '∧' || span.text === '∨'))
   assert.match(s.changes.syncText, /与远程同步/)
-  assert.match(s.strip, /^main · ✱0  ∧0  ∨0  ！0$/)
+  assert.match(s.strip, /^main · ✱0  ！0$/)
 
   // Untracked and newly staged files are pending changes too.
   fs.writeFileSync(path.join(repo, 'added.txt'), 'added\n')
@@ -84,44 +85,46 @@ try {
   assert.equal(s.changes.quickText, '✱0  ∧1  ∨0  ！0')
   assert.match(s.strip, /✱0  ∧1  ∨0  ！0/)
 
-  // A configured but missing upstream must fall back to the existing local ref.
+  // A configured but missing upstream has no Incoming/Outgoing counts.
   git(repo, 'config', 'branch.main.merge', 'refs/heads/missing')
   s = snapshot()
-  assert.equal(s.info.upstream, 'origin/missing')
-  assert.equal(s.info.comparisonRef, 'origin/main')
-  assert.deepEqual(s.variables, { changed: 0, ahead: 1, behind: 0, conflicts: 0 })
-  assert.match(s.changes.syncText, /未设上游.*origin\/main/)
+  assert.equal(s.info.upstream, '')
+  assert.equal(s.info.configuredUpstream, 'origin/missing')
+  assert.equal(s.info.upstreamMissing, true)
+  assert.equal(s.info.comparisonRef, undefined)
+  assert.deepEqual(s.variables, { changed: 0, ahead: null, behind: null, conflicts: 0 })
+  assert.equal(s.changes.quickText, '✱0  ！0')
+  assert.match(s.changes.syncText, /上游分支缺失/)
+  assert.equal(g.pullTarget(repo, s.info), null)
   git(repo, 'config', 'branch.main.merge', 'refs/heads/main')
 
-  // A new branch without an upstream still has commits pending push.
+  // No upstream means publish the branch, not compare it with origin/main.
   git(repo, 'checkout', '-b', 'feature')
   fs.writeFileSync(path.join(repo, 'feature.txt'), 'feature\n')
   git(repo, 'add', 'feature.txt')
   git(repo, 'commit', '-m', 'feature work')
   s = snapshot()
   assert.equal(s.info.upstream, '')
-  assert.equal(s.info.comparisonRef, 'origin/main')
-  assert.deepEqual(s.variables, { changed: 0, ahead: 2, behind: 0, conflicts: 0 })
-  assert.match(s.changes.syncText, /未设上游.*origin\/main/)
-  assert.match(s.changes.quickText, /✱0  ∧2  ∨0/)
-  assert.match(s.strip, /feature · ✱0  ∧2  ∨0/)
+  assert.equal(s.info.comparisonRef, undefined)
+  assert.deepEqual(s.variables, { changed: 0, ahead: null, behind: null, conflicts: 0 })
+  assert.match(s.changes.syncText, /没有上游分支.*发布当前分支/)
+  assert.equal(s.changes.quickText, '✱0  ！0')
+  assert.equal(s.strip, 'feature · ✱0  ！0')
+  assert.equal(g.pullTarget(repo, s.info), null)
 
-  // The default remote branch can also reveal commits pending pull, without fetch.
+  // Even when origin/main moves, a branch without upstream has no counts.
   const baseTree = git(repo, 'rev-parse', `${remoteMainBase}^{tree}`).toString().trim()
   const remoteMainNext = git(repo, 'commit-tree', baseTree, '-p', remoteMainBase, '-m', 'remote main update').toString().trim()
   git(repo, 'update-ref', 'refs/remotes/origin/main', remoteMainNext)
   s = snapshot()
-  assert.deepEqual(s.variables, { changed: 0, ahead: 2, behind: 1, conflicts: 0 })
-  assert.match(s.changes.quickText, /✱0  ∧2  ∨1/)
-  assert.match(s.strip, /✱0  ∧2  ∨1/)
-  assert.match(s.changes.syncText, /origin\/main/)
+  assert.deepEqual(s.variables, { changed: 0, ahead: null, behind: null, conflicts: 0 })
+  assert.equal(s.changes.quickText, '✱0  ！0')
 
-  // If a same-name remote tracking branch exists, use it for both directions.
+  // With a valid upstream, both directions are numeric and local-only.
   git(repo, 'push', '-u', 'origin', 'feature')
   fs.writeFileSync(path.join(repo, 'feature.txt'), 'local work\n')
   git(repo, 'add', 'feature.txt')
   git(repo, 'commit', '-m', 'local feature work')
-  git(repo, 'branch', '--unset-upstream')
   s = snapshot()
   assert.equal(s.info.comparisonRef, 'origin/feature')
   assert.deepEqual(s.variables, { changed: 0, ahead: 1, behind: 0, conflicts: 0 })
@@ -132,8 +135,16 @@ try {
   git(repo, 'update-ref', 'refs/remotes/origin/feature', remoteCommit)
   s = snapshot()
   assert.deepEqual(s.variables, { changed: 0, ahead: 0, behind: 1, conflicts: 0 })
-  assert.match(s.changes.quickText, /✱0  ∧0  ∨1/)
-  assert.match(s.strip, /✱0  ∧0  ∨1/)
+  assert.equal(s.changes.quickText, '✱0  ∧0  ∨1  ！0')
+  assert.match(s.strip, /✱0  ∧0  ∨1  ！0/)
+
+  // Removing upstream removes both counts even though origin/feature exists.
+  git(repo, 'branch', '--unset-upstream')
+  s = snapshot()
+  assert.equal(s.info.upstream, '')
+  assert.equal(s.info.comparisonRef, undefined)
+  assert.deepEqual(s.variables, { changed: 0, ahead: null, behind: null, conflicts: 0 })
+  assert.equal(s.changes.quickText, '✱0  ！0')
 
   // Modifying an existing tracked file changes only the pending-change count;
   // committing it returns that count to zero and increases commits pending push.
@@ -144,8 +155,8 @@ try {
   const trackedScope = { sessionId: 'git-variables-tracked' }
   ui(trackedScope).manualRepo = trackedRepo
   fs.appendFileSync(path.join(trackedRepo, 'sample.txt'), 'tracked change\n')
-  assert.equal(buildChangesData(trackedScope).quickText, '✱1  ∧0  ∨0  ！0')
-  assert.equal(buildHomeData(trackedScope).changeSummary, '✱1  ∧0  ∨0  ！0')
+  assert.equal(buildChangesData(trackedScope).quickText, '✱1  ！0')
+  assert.equal(buildHomeData(trackedScope).changeSummary, '✱1  ！0')
   git(trackedRepo, 'commit', '-am', 'tracked change')
   assert.equal(buildChangesData(trackedScope).quickText, '✱0  ∧1  ∨0  ！0')
   assert.equal(buildHomeData(trackedScope).changeSummary, '✱0  ∧1  ∨0  ！0')
@@ -167,11 +178,11 @@ try {
   } }) } })
   const conflictInfo = g.repoInfo(conflictRepo)
   const conflictStatus = g.statusLists(conflictRepo)
-  assert.deepEqual(g.gitVariables(conflictRepo, conflictInfo, conflictStatus), { changed: 1, ahead: 0, behind: 0, conflicts: 1 })
-  assert.equal(buildChangesData(conflictScope).quickText, '✱1  ∧0  ∨0  ！1')
+  assert.deepEqual(g.gitVariables(conflictRepo, conflictInfo, conflictStatus), { changed: 1, ahead: null, behind: null, conflicts: 1 })
+  assert.equal(buildChangesData(conflictScope).quickText, '✱1  ！1')
   assert.match(conflictEmitted.at(-1), /！1/)
   fs.writeFileSync(path.join(conflictRepo, 'extra.txt'), 'extra\n')
-  assert.equal(buildChangesData(conflictScope).quickText, '✱2  ∧0  ∨0  ！1')
+  assert.equal(buildChangesData(conflictScope).quickText, '✱2  ！1')
   assert.equal(g.changeCount({
     staged: [{ path: 'a', code: 'A' }, { path: 'b', code: 'M' }],
     unstaged: [{ path: 'b', code: 'M' }],
@@ -180,9 +191,9 @@ try {
   }), 4)
   const unavailable = g.gitVariables('', { ok: false }, { ok: false, staged: [], unstaged: [], untracked: [], conflicts: [] })
   assert.deepEqual(unavailable, { changed: null, ahead: null, behind: null, conflicts: null, ok: false })
-  assert.equal(g.formatGitVariables(unavailable), '✱—  ∧—  ∨—  ！—')
+  assert.equal(g.formatGitVariables(unavailable), '✱—  ！—')
 
-  console.log('PASS: four Git variables cover untracked/staged changes, no-upstream and same-name remote comparisons, behind counts, conflicts, and consistent strip/panel output')
+  console.log('PASS: four Git variables cover pending files, VS Code upstream-based ahead/behind, publish-without-upstream, conflicts, and consistent strip/panel output')
 } finally {
   globalThis.setInterval = realInterval
   const target = path.resolve(tmp)
