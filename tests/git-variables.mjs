@@ -58,12 +58,11 @@ try {
 
   let s = snapshot()
   assert.deepEqual(s.variables, { changed: 0, ahead: 0, behind: 0, conflicts: 0 })
-  assert.equal(s.changes.quickText, '✱0  ！0')
-  assert.equal(s.home.changeSummary, '✱0  ！0')
-  assert.deepEqual(s.changes.quickSpans.filter((span) => /^\d+$/.test(span.text)).map((span) => Number(span.text)), [0, 0])
-  assert(!s.changes.quickSpans.some((span) => span.text === '∧' || span.text === '∨'))
+  assert.equal(s.changes.quickText, '✱0  ∧0  ∨0  ！0')
+  assert.equal(s.home.changeSummary, '✱0  ∧0  ∨0  ！0')
+  assert.deepEqual(s.changes.quickSpans.filter((span) => /^\d+$/.test(span.text)).map((span) => Number(span.text)), [0, 0, 0, 0])
   assert.match(s.changes.syncText, /与远程同步/)
-  assert.match(s.strip, /^main · ✱0  ！0$/)
+  assert.match(s.strip, /^main · ✱0  ∧0  ∨0  ！0$/)
 
   // Untracked and newly staged files are pending changes too.
   fs.writeFileSync(path.join(repo, 'added.txt'), 'added\n')
@@ -155,8 +154,8 @@ try {
   const trackedScope = { sessionId: 'git-variables-tracked' }
   ui(trackedScope).manualRepo = trackedRepo
   fs.appendFileSync(path.join(trackedRepo, 'sample.txt'), 'tracked change\n')
-  assert.equal(buildChangesData(trackedScope).quickText, '✱1  ！0')
-  assert.equal(buildHomeData(trackedScope).changeSummary, '✱1  ！0')
+  assert.equal(buildChangesData(trackedScope).quickText, '✱1  ∧0  ∨0  ！0')
+  assert.equal(buildHomeData(trackedScope).changeSummary, '✱1  ∧0  ∨0  ！0')
   git(trackedRepo, 'commit', '-am', 'tracked change')
   assert.equal(buildChangesData(trackedScope).quickText, '✱0  ∧1  ∨0  ！0')
   assert.equal(buildHomeData(trackedScope).changeSummary, '✱0  ∧1  ∨0  ！0')
